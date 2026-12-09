@@ -270,7 +270,7 @@ function renderProducts() {
     const varHtml = variants.length
       ? `<div class="variants">${variants.map((v, vIdx) => `
           <button type="button" class="var-btn ${vIdx === activeIdx ? 'active' : ''}" data-product-key="${escapeAttr(key)}" data-variant-index="${vIdx}">
-            ${escapeHtml(v.name || 'Option')}${v.price ? ` Â· ${escapeHtml(v.price)}` : ''}
+            ${escapeHtml(v.name || 'Option')}${v.price ? ` &middot; ${escapeHtml(v.price)}` : ''}
           </button>
         `).join('')}</div>` : '';
     return `
@@ -321,7 +321,7 @@ function renderProductModal(productKey) {
     <div class="modal-section-title">${escapeHtml(t.selectOption)}</div>
     <div class="variants">${variants.map((v, vIdx) => `
       <button type="button" class="var-btn ${vIdx === activeIdx ? 'active' : ''}" data-product-key="${escapeAttr(productKey)}" data-variant-index="${vIdx}">
-        ${escapeHtml(v.name || 'Option')}${v.price ? ` Â· ${escapeHtml(v.price)}` : ''}
+        ${escapeHtml(v.name || 'Option')}${v.price ? ` &middot; ${escapeHtml(v.price)}` : ''}
       </button>`).join('')}</div>` : '';
   const modal = document.getElementById('modalContent');
   modal.innerHTML = `
