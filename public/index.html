@@ -18,6 +18,8 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
 .search-icon { width: 20px; height: 20px; flex-shrink: 0; color: #6b7280; }
 .search-input { flex: 1; min-width: 0; width: 100%; padding: 12px 0; border: 0; outline: 0; background: transparent; color: #111827; font-size: 16px; }
 .search-clear { border: 0; background: #f3f4f6; color: #374151; border-radius: 50%; width: 28px; height: 28px; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+.modal-close, .search-clear { display: inline-flex; align-items: center; justify-content: center; padding: 0; color: #111827; }
+.modal-close { z-index: 2; }
 .search-clear[hidden] { display: none; }
 .category-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
 .cat-pill { border: 1px solid #d1d5db; background: #fff; color: #111827; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -68,7 +70,7 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
   <div class="search-row" role="search">
     <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5" stroke-linecap="round"/></svg>
     <input id="productSearch" class="search-input" type="search" placeholder="Search products..." aria-label="Search products" autocomplete="off">
-    <button id="clearSearch" class="search-clear" type="button" aria-label="Clear search" hidden>Ã</button>
+    <button id="clearSearch" class="search-clear" type="button" aria-label="Clear search" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div id="categoryBar" class="category-bar"></div>
   <div id="productGrid" class="grid"><div class="empty">Loading products...</div></div>
@@ -325,7 +327,7 @@ function renderProductModal(productKey) {
       </button>`).join('')}</div>` : '';
   const modal = document.getElementById('modalContent');
   modal.innerHTML = `
-    <button type="button" class="modal-close" onclick="closeProductModal()">Ã</button>
+    <button type="button" class="modal-close" aria-label="Close" onclick="closeProductModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <img class="modal-img" src="${escapeAttr(getProductImage(p))}" alt="${escapeAttr(loc.name)}">
     ${catLabel ? `<span class="card-cat">${escapeHtml(catLabel)}</span>` : ''}
     <h2 style="margin:8px 0 6px;font-size:20px;">${escapeHtml(loc.name)}</h2>
