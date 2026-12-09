@@ -4,6 +4,7 @@ async function ensureTable(db) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT DEFAULT '',
       price TEXT DEFAULT '',
+      category TEXT DEFAULT '',
       image TEXT DEFAULT '',
       description TEXT DEFAULT '',
       variants TEXT DEFAULT '[]',
@@ -18,6 +19,7 @@ async function ensureTable(db) {
   const columnsToAdd = [
     { name: 'name', def: "TEXT DEFAULT ''" },
     { name: 'price', def: "TEXT DEFAULT ''" },
+    { name: 'category', def: "TEXT DEFAULT ''" },
     { name: 'image', def: "TEXT DEFAULT ''" },
     { name: 'description', def: "TEXT DEFAULT ''" },
     { name: 'variants', def: "TEXT DEFAULT '[]'" },
@@ -54,6 +56,9 @@ function getFallbackValueForColumn(col, record) {
   }
   if (colName === 'price') {
     return record.price || '';
+  }
+  if (colName === 'category') {
+    return record.category || '';
   }
   if (colName === 'image' || colName === 'image_url') {
     return record.image || '';
@@ -109,6 +114,7 @@ export async function onRequestGet(context) {
     const list = (results || []).map(row => ({
       ...row,
       name: row.name || row.title || row.title_en || '',
+      category: row.category || '',
       description: row.description || row.desc || row.description_en || '',
       variants: parseVariants(row.variants)
     }));
@@ -130,6 +136,7 @@ export async function onRequestPost(context) {
     const cols = await ensureTable(env.DB);
     const body = await request.json();
     const name = String(body.name || body.title || '').trim();
+    const category = String(body.category || '').trim();
     const variants = parseVariants(body.variants);
     const price = String(
       body.price || (variants[0] && variants[0].price) || ''
@@ -148,6 +155,7 @@ export async function onRequestPost(context) {
     const record = {
       name,
       price,
+      category,
       image,
       description,
       variants: variantsJson,
@@ -156,7 +164,7 @@ export async function onRequestPost(context) {
 
     const insertCols = cols.filter(c => {
       if (c.name === 'id' && String(c.type || '').toUpperCase().includes('INT')) return false;
-      const isManaged = ['name', 'price', 'image', 'description', 'variants', 'created_at', 'title', 'title_en', 'desc', 'description_en', 'image_url'].includes(c.name);
+      const isManaged = ['name', 'price', 'category', 'image', 'description', 'variants', 'created_at', 'title', 'title_en', 'desc', 'description_en', 'image_url'].includes(c.name);
       return isManaged || c.notnull === 1;
     });
 
@@ -173,6 +181,7 @@ export async function onRequestPost(context) {
       id: info.meta?.last_row_id,
       name,
       price,
+      category,
       image,
       description,
       variants
@@ -202,6 +211,7 @@ export async function onRequestPut(context) {
     }
 
     const name = String(body.name || body.title || '').trim();
+    const category = String(body.category || '').trim();
     const variants = parseVariants(body.variants);
     const price = String(
       body.price || (variants[0] && variants[0].price) || ''
@@ -217,11 +227,10 @@ export async function onRequestPut(context) {
     }
 
     const variantsJson = JSON.stringify(variants);
-    const record = { name, price, image, description, variants: variantsJson };
     const colNames = new Set(cols.map(c => c.name));
 
-    const updates = ['name = ?', 'price = ?', 'image = ?', 'description = ?', 'variants = ?'];
-    const params = [name, price, image, description, variantsJson];
+    const updates = ['name = ?', 'price = ?', 'category = ?', 'image = ?', 'description = ?', 'variants = ?'];
+    const params = [name, price, category, image, description, variantsJson];
 
     if (colNames.has('title')) {
       updates.push('title = ?');
@@ -242,6 +251,7 @@ export async function onRequestPut(context) {
       id,
       name,
       price,
+      category,
       image,
       description,
       variants
