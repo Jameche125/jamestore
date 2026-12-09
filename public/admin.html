@@ -1,26 +1,54 @@
-<card gap={3}>
-  <row align="center">
-    <icon name="file-code" size="xl"/>
-    **admin.html**
-  </row>
-  <box background="surface" radius="md" padding={3}>
-    <text color="secondary" size="sm"><escape><style></escape></text>
-    原有 CSS 样式
-    <box background="#dcfce7" radius="sm" padding={2} theme="light">
-      <text color="#166534">① 添加我上面提供的第一段 CSS 代码</text>
-    </box>
-    <text color="secondary" size="sm"><escape></style></escape></text>
-  </box>
-  <box background="surface" radius="md" padding={3}>
-    <text color="secondary" size="sm"><escape><script></escape></text>
-    原有 JavaScript 代码
-    <box background="#dcfce7" radius="sm" padding={2} theme="light">
-      <text color="#166534">② 用第二段代码完整替换原来的 loadProducts() 函数</text>
-    </box>
-    其他代码保持不变
-    <text color="secondary" size="sm"><escape></script></escape></text>
-  </box>
-  <box background="#1a7f37" radius="md" padding={3} align="center" theme="light">
-    <text color="#ffffff" weight="medium">Commit changes...</text>
-  </box>
-</card>
+<div class="product-actions">
+          <button type="button"
+            class="btn-sm btn-sec"
+            data-action="edit"
+            data-id="${escapeHtml(String(p.id))}">
+            编辑
+          </button>
+
+          <button type="button"
+            class="btn-sm btn-danger"
+            data-action="delete"
+            data-id="${escapeHtml(String(p.id))}">
+            删除
+          </button>
+        </div>
+      </div>
+
+      <details class="product-details">
+        <summary>商品详情（点击展开 / 收起）</summary>
+
+        <div class="product-details-content">
+
+          <strong>商品编号</strong>
+          <div style="margin-bottom:10px;">
+            ${escapeHtml(String(p.id))}
+          </div>
+
+          <strong>商品描述</strong>
+          <div class="product-description">${escapeHtml(description)}</div>
+
+          <strong>产品类型 / 规格</strong>
+          ${varHtml}
+
+        </div>
+      </details>
+
+    </div>
+  `;
+}).join('');
+
+listEl.querySelectorAll('[data-action]')
+  .forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+
+      if (btn.dataset.action === 'edit') {
+        editProduct(id);
+      } else if (
+        btn.dataset.action === 'delete'
+      ) {
+        deleteProduct(id);
+      }
+    });
+  });
