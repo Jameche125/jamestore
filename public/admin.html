@@ -34,11 +34,13 @@
     .preset-btn { background: #f3f4f6; color: #374151; padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid #d1d5db; }
     .preset-btn:hover { background: #e5e7eb; }
     .thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid #e5e7eb; flex-shrink: 0; }
+    details.i18n-box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-bottom: 14px; background: #f9fafb; }
+    details.i18n-box summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+    .i18n-item { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #d1d5db; }
   </style>
 </head>
 <body>
 
-  <!-- 登录面板 -->
   <div id="loginPanel" class="box login-box">
     <h1>jamestore 管理后台</h1>
     <label for="adminPwdInput">管理员密码</label>
@@ -46,7 +48,6 @@
     <button id="loginBtn" type="button" style="width:100%;">登录后台</button>
   </div>
 
-  <!-- 主后台面板 -->
   <div id="adminPanel" class="box hidden">
     <div class="row" style="margin-bottom:16px;">
       <h1 style="margin:0;">jamestore 商店管理后台</h1>
@@ -58,12 +59,11 @@
       <button id="tabReviews" type="button" class="btn-sm btn-sec">客户评价与提问</button>
     </div>
 
-    <!-- 商品管理 -->
     <div id="productsSection">
       <h2 id="formTitle">添加新商品</h2>
       <input id="prodId" type="hidden" />
 
-      <label for="prodName">商品名称 *</label>
+      <label for="prodName">商品名称（默认 / English）*</label>
       <input id="prodName" type="text" placeholder="例如：Spotify Premium" />
 
       <label for="prodCategory">产品分类</label>
@@ -80,7 +80,6 @@
       <label for="prodPrice">默认展示价格（未填规格价时使用，如 €19.90）</label>
       <input id="prodPrice" type="text" placeholder="例如：€19.90" />
 
-      <!-- 上传图片附件 + 链接兜底 -->
       <div class="upload-box">
         <label for="prodFile">上传商品图片附件（支持手机相册 / 本地图片）</label>
         <input id="prodFile" type="file" accept="image/*" style="margin-bottom:6px;" />
@@ -89,7 +88,6 @@
         <img id="prodImagePreview" class="img-preview hidden" alt="图片预览" />
       </div>
 
-      <!-- 产品类型 / 规格 -->
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
           <label style="margin:0;">产品类型 / 规格（可添加多个）</label>
@@ -98,8 +96,38 @@
         <div id="variantsContainer"></div>
       </div>
 
-      <label for="prodDesc">商品描述</label>
+      <label for="prodDesc">商品描述（默认 / English）</label>
       <textarea id="prodDesc" rows="3" placeholder="填写商品说明、发货方式或备注"></textarea>
+
+      <!-- 多语言标题/描述选填 -->
+      <details class="i18n-box">
+        <summary>多语言商品名称与描述（选填，未填自动显示上方默认英文）</summary>
+        <div class="i18n-item">
+          <label>Deutsch (德语)</label>
+          <input id="i18n_name_de" type="text" placeholder="德语商品名称（可选）" />
+          <textarea id="i18n_desc_de" rows="2" placeholder="德语商品描述（可选）"></textarea>
+        </div>
+        <div class="i18n-item">
+          <label>Français (法语)</label>
+          <input id="i18n_name_fr" type="text" placeholder="法语商品名称（可选）" />
+          <textarea id="i18n_desc_fr" rows="2" placeholder="法语商品描述（可选）"></textarea>
+        </div>
+        <div class="i18n-item">
+          <label>Español (西班牙语)</label>
+          <input id="i18n_name_es" type="text" placeholder="西班牙语商品名称（可选）" />
+          <textarea id="i18n_desc_es" rows="2" placeholder="西班牙语商品描述（可选）"></textarea>
+        </div>
+        <div class="i18n-item">
+          <label>Italiano (意大利语)</label>
+          <input id="i18n_name_it" type="text" placeholder="意大利语商品名称（可选）" />
+          <textarea id="i18n_desc_it" rows="2" placeholder="意大利语商品描述（可选）"></textarea>
+        </div>
+        <div class="i18n-item">
+          <label>עברית (希伯来语)</label>
+          <input id="i18n_name_he" type="text" dir="rtl" placeholder="שם מוצר בעברית (אופציונלי)" />
+          <textarea id="i18n_desc_he" rows="2" dir="rtl" placeholder="תיאור מוצר בעברית (אופציונלי)"></textarea>
+        </div>
+      </details>
 
       <div class="row" style="justify-content:flex-start;">
         <button id="saveProdBtn" type="button">保存商品</button>
@@ -110,7 +138,6 @@
       <div id="productList">加载中...</div>
     </div>
 
-    <!-- 评价与提问 -->
     <div id="reviewsSection" class="hidden">
       <h2>客户评价与提问列表</h2>
       <div id="reviewList">加载中...</div>
@@ -119,6 +146,7 @@
 
 <script>
 const AUTH_KEY = 'jamestore_admin_logged_in';
+const LANGS = ['de', 'fr', 'es', 'it', 'he'];
 let currentProducts = [];
 
 function showPanel(loggedIn) {
@@ -246,6 +274,24 @@ function setVariantsToForm(variants) {
   list.forEach(v => addVariantRow(v.name || '', v.price || ''));
 }
 
+function getI18nFromForm() {
+  const obj = {};
+  LANGS.forEach(code => {
+    const n = document.getElementById('i18n_name_' + code).value.trim();
+    const d = document.getElementById('i18n_desc_' + code).value.trim();
+    if (n || d) obj[code] = { name: n, description: d };
+  });
+  return obj;
+}
+
+function setI18nToForm(i18n) {
+  const data = (i18n && typeof i18n === 'object') ? i18n : {};
+  LANGS.forEach(code => {
+    document.getElementById('i18n_name_' + code).value = (data[code] && data[code].name) || '';
+    document.getElementById('i18n_desc_' + code).value = (data[code] && data[code].description) || '';
+  });
+}
+
 async function loadProducts() {
   const listEl = document.getElementById('productList');
   try {
@@ -311,6 +357,7 @@ window.editProduct = function(id) {
   document.getElementById('prodDesc').value = p.description || p.desc || '';
   updateImagePreview(p.image || '');
   setVariantsToForm(p.variants);
+  setI18nToForm(p.i18n);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
@@ -326,6 +373,7 @@ function resetProductForm() {
   document.getElementById('uploadStatus').textContent = '选择图片后会自动压缩并预览，也可直接在下方粘贴图片链接：';
   updateImagePreview('');
   setVariantsToForm([{ name: '', price: '' }]);
+  setI18nToForm({});
 }
 
 async function saveProduct() {
@@ -338,7 +386,8 @@ async function saveProduct() {
     price: document.getElementById('prodPrice').value.trim(),
     image: document.getElementById('prodImage').value.trim(),
     description: document.getElementById('prodDesc').value.trim(),
-    variants
+    variants,
+    i18n: getI18nFromForm()
   };
 
   if (!payload.name) {
@@ -347,7 +396,6 @@ async function saveProduct() {
   }
 
   try {
-    // 统一提交到 /api/products，后端根据 payload.id 自动判断新增或更新
     const res = await fetch('/api/products', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -413,10 +461,10 @@ window.replyReview = async function(id) {
   const reply = prompt('请输入回复内容：');
   if (reply === null) return;
   try {
-    const res = await fetch('/api/reviews?id=' + encodeURIComponent(id), {
+    const res = await fetch('/api/reviews/' + encodeURIComponent(id), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, reply, approved: true })
+      body: JSON.stringify({ reply, approved: true })
     });
     if (!res.ok) {
       alert('回复失败（' + res.status + '）');
@@ -431,7 +479,7 @@ window.replyReview = async function(id) {
 window.deleteReview = async function(id) {
   if (!confirm('确认删除这条记录吗？')) return;
   try {
-    const res = await fetch('/api/reviews?id=' + encodeURIComponent(id), { method: 'DELETE' });
+    const res = await fetch('/api/reviews/' + encodeURIComponent(id), { method: 'DELETE' });
     if (!res.ok) {
       alert('删除失败（' + res.status + '）');
       return;
