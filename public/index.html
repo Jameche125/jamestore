@@ -23,7 +23,7 @@
     .card-cat { align-self: flex-start; font-size: 11px; font-weight: 700; color: #065f46; background: #ecfdf5; padding: 3px 8px; border-radius: 999px; }
     .card-title { font-size: 16px; font-weight: 700; margin: 0; cursor: pointer; }
     .card-price { font-size: 17px; font-weight: 800; color: #0f766e; }
-    .card-desc { font-size: 13px; color: #6b7280; line-height: 1.45; margin: 0; }
+    .card-desc { font-size: 13px; color: #6b7280; line-height: 1.5; margin: 0; white-space: pre-line; }
     .variants { display: flex; flex-wrap: wrap; gap: 6px; }
     .var-btn { border: 1px solid #d1d5db; background: #fff; color: #111827; padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
     .var-btn.active { border-color: #111827; background: #111827; color: #fff; }
@@ -91,7 +91,8 @@ const I18N = {
     error: 'Failed to load products.',
     details: 'Details',
     selectOption: 'Select Plan / Option',
-    description: 'Description',
+    description: 'Product Details',
+    noDescription: 'No additional details.',
     orderNow: 'Order via Chat',
     wa: 'WhatsApp',
     tg: 'Telegram',
@@ -106,7 +107,8 @@ const I18N = {
     error: 'Produkte konnten nicht geladen werden.',
     details: 'Details',
     selectOption: 'Tarif / Option wählen',
-    description: 'Beschreibung',
+    description: 'Produktdetails',
+    noDescription: 'Keine weiteren Details.',
     orderNow: 'Per Chat bestellen',
     wa: 'WhatsApp',
     tg: 'Telegram',
@@ -121,7 +123,8 @@ const I18N = {
     error: 'Impossible de charger les produits.',
     details: 'Détails',
     selectOption: 'Choisir une offre',
-    description: 'Description',
+    description: 'Détails du produit',
+    noDescription: 'Aucun détail supplémentaire.',
     orderNow: 'Commander par chat',
     wa: 'WhatsApp',
     tg: 'Telegram',
@@ -136,7 +139,8 @@ const I18N = {
     error: 'No se pudieron cargar los productos.',
     details: 'Detalles',
     selectOption: 'Elegir plan / opción',
-    description: 'Descripción',
+    description: 'Detalles del producto',
+    noDescription: 'Sin detalles adicionales.',
     orderNow: 'Pedir por chat',
     wa: 'WhatsApp',
     tg: 'Telegram',
@@ -151,7 +155,8 @@ const I18N = {
     error: 'Impossibile caricare i prodotti.',
     details: 'Dettagli',
     selectOption: 'Scegli piano / opzione',
-    description: 'Descrizione',
+    description: 'Dettagli prodotto',
+    noDescription: 'Nessun dettaglio aggiuntivo.',
     orderNow: 'Ordina in chat',
     wa: 'WhatsApp',
     tg: 'Telegram',
@@ -166,7 +171,8 @@ const I18N = {
     error: 'טעינת המוצרים נכשלה.',
     details: 'פרטים',
     selectOption: 'בחר חבילה / אפשרות',
-    description: 'תיאור המוצר',
+    description: 'פרטי המוצר',
+    noDescription: 'אין פרטים נוספים.',
     orderNow: 'הזמנה בצ׳אט',
     wa: 'WhatsApp',
     tg: 'Telegram',
@@ -315,7 +321,6 @@ function renderProducts() {
           ${catLabel ? `<span class="card-cat">${escapeHtml(catLabel)}</span>` : ''}
           <h2 class="card-title" onclick="openProductModal('${escapeAttr(key)}')">${escapeHtml(loc.name)}</h2>
           ${displayPrice ? `<div class="card-price">${escapeHtml(displayPrice)}</div>` : ''}
-          ${loc.description ? `<p class="card-desc">${escapeHtml(loc.description)}</p>` : ''}
           ${varHtml}
           <div class="actions">
             <button type="button" class="btn-detail" onclick="openProductModal('${escapeAttr(key)}')">${escapeHtml(t.details)}</button>
@@ -358,6 +363,7 @@ function renderProductModal(productKey) {
   const displayPrice = (activeVar && activeVar.price) || p.price || '';
   const { waHref, tgHref } = buildContactLinks(p, activeVar);
   const catLabel = getLocalizedCategory(p.category);
+  const descText = loc.description || t.noDescription;
 
   const varHtml = variants.length
     ? `
@@ -377,7 +383,8 @@ function renderProductModal(productKey) {
     <h2 style="margin:8px 0 6px;font-size:20px;">${escapeHtml(loc.name)}</h2>
     ${displayPrice ? `<div class="card-price" style="font-size:20px;">${escapeHtml(displayPrice)}</div>` : ''}
     ${varHtml}
-    ${loc.description ? `<div class="modal-section-title">${escapeHtml(t.description)}</div><p class="card-desc" style="font-size:14px;">${escapeHtml(loc.description)}</p>` : ''}
+    <div class="modal-section-title">${escapeHtml(t.description)}</div>
+    <p class="card-desc" style="font-size:14px;">${escapeHtml(descText)}</p>
     <div class="modal-section-title">${escapeHtml(t.orderNow)}</div>
     <div class="actions">
       <a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a>
