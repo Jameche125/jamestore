@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jamestore 管理后台</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f5f7fa; color: #1f2937; padding: 20px; }
+    .box { max-width: 860px; margin: 24px auto; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .login-box { max-width: 400px; margin: 60px auto; }
+    h1, h2 { margin-top: 0; font-size: 20px; }
+    label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 14px; font-size: 15px; }
+    button { background: #111827; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+    button:hover { background: #374151; }
+    .btn-sm { padding: 6px 10px; font-size: 13px; margin-right: 6px; }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-sec { background: #4b5563; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; margin-bottom: 12px; background: #fafafa; }
+    .hidden { display: none; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- 登录面板 -->
+  <div id="loginPanel" class="box login-box">
+    <h1>jamestore 管理后台</h1>
+    <label for="adminPwdInput">管理员密码</label>
+    <input id="adminPwdInput" type="password" placeholder="请输入后台密码" />
+    <button id="loginBtn" type="button" style="width:100%;">登录后台</button>
+  </div>
+
+  <!-- 主后台面板 -->
+  <div id="adminPanel" class="box hidden">
+    <div class="row" style="margin-bottom:16px;">
+      <h1 style="margin:0;">jamestore 商店管理后台</h1>
+      <button id="logoutBtn" type="button" class="btn-sm btn-sec">退出登录</button>
+    </div>
+
+    <div class="tabs">
+      <button id="tabProducts" type="button" class="btn-sm">商品管理</button>
+      <button id="tabReviews" type="button" class="btn-sm btn-sec">客户评价与提问</button>
+    </div>
+
+    <!-- 商品管理 -->
+    <div id="productsSection">
+      <h2>添加 / 编辑商品</h2>
+      <input id="prodId" type="hidden" />
+      <label for="prodName">商品名称</label>
+      <input id="prodName" type="text" placeholder="例如：欧洲精选单品" />
+      <label for="prodPrice">价格（如 €29.90）</label>
+      <input id="prodPrice" type="text" placeholder="例如：€29.90" />
+      <label for="prodImage">图片链接（可选）</label>
+      <input id="prodImage" type="text" placeholder="https://..." />
+      <label for="prodDesc">商品描述</label>
+      <textarea id="prodDesc" rows="3" placeholder="填写商品说明、规格或联系方式备注"></textarea>
+      <button id="saveProdBtn" type="button">保存商品</button>
+      <button id="resetProdBtn" type="button" class="btn-sec">清空表单</button>
+
+      <h2 style="margin-top:24px;">现有商品列表</h2>
+      <div id="productList">加载中...</div>
+    </div>
+
+    <!-- 评价与提问 -->
+    <div id="reviewsSection" class="hidden">
+      <h2>客户评价与提问列表</h2>
+      <div id="reviewList">加载中...</div>
+    </div>
+  </div>
+
+<script>
+const AUTH_KEY = 'jamestore_admin_logged_in';
+
+function showPanel(loggedIn) {
+  document.getElementById('loginPanel').classList.toggle('hidden', loggedIn);
+  document.getElementById('adminPanel').classList.toggle('hidden', !loggedIn);
+  if (loggedIn) {
+    loadProducts();
+    loadReviews();
+  }
+}
+
+async function handleLogin() {
+  const pwdEl = document.getElementById('adminPwdInput');
+  const password = pwdEl ? pwdEl.value : '';
+  try {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password })
+    });
+    const raw = await res.text();
+    let data = {};
+    try { data = JSON.parse(raw); } catch (_) {}
+
+    if (res.ok && data.success) {
+      localStorage.setItem(AUTH_KEY, '1');
+      showPanel(true);
+    } else {
+      alert(data.error || ('登录失败（状态码 ' + res.status + '）：' + raw));
+    }
+  } catch (err) {
+    alert('请求出错：' + err.message);
+  }
+}
+
+async function loadProducts() {
+  const listEl = document.getElementById('productList');
+  try {
+    const res = await fetch('/api/products');
+    const data = await res.json();
+    const items = Array.isArray(data) ? data : (data.products || []);
+    if (!items.length) {
+      listEl.innerHTML = '<p>暂无商品，请先在上方添加。</p>';
+      return;
+    }
+    listEl.innerHTML = items.map(p => `
+      <div class="card">
+        <div class="row">
+          <div>
+            <strong>${escapeHtml(p.name || p.title || '未命名商品')}</strong> — ${escapeHtml(p.price || '')}
+            <div style="font-size:13px;color:#6b7280;margin-top:4px;">${escapeHtml(p.description || p.desc || '')}</div>
+          </div>
+          <div>
+            <button type="button" class="btn-sm btn-sec" onclick="editProduct('${escapeAttr(String(p.id))}')">编辑</button>
+            <button type="button" class="btn-sm btn-danger" onclick="deleteProduct('${escapeAttr(String(p.id))}')">删除</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    window.__JAMESTORE_PRODUCTS__ = items;
+  } catch (err) {
+    listEl.innerHTML = '<p style="color:#dc2626;">读取商品失败：' + escapeHtml(err.message) + '</p>';
+  }
+}
+
+window.editProduct = function(id) {
+  const items = window.__JAMESTORE_PRODUCTS__ || [];
+  const p = items.find(x => String(x.id) === String(id));
+  if (!p) return;
+  document.getElementById('prodId').value = p.id;
+  document.getElementById('prodName').value = p.name || p.title || '';
+  document.getElementById('prodPrice').value = p.price || '';
+  document.getElementById('prodImage').value = p.image || '';
+  document.getElementById('prodDesc').value = p.description || p.desc || '';
+};
+
+function resetProductForm() {
+  document.getElementById('prodId').value = '';
+  document.getElementById('prodName').value = '';
+  document.getElementById('prodPrice').value = '';
+  document.getElementById('prodImage').value = '';
+  document.getElementById('prodDesc').value = '';
+}
+
+async function saveProduct() {
+  const id = document.getElementById('prodId').value.trim();
+  const payload = {
+    name: document.getElementById('prodName').value.trim(),
+    price: document.getElementById('prodPrice').value.trim(),
+    image: document.getElementById('prodImage').value.trim(),
+    description: document.getElementById('prodDesc').value.trim()
+  };
+  if (!payload.name) {
+    alert('请填写商品名称');
+    return;
+  }
+  try {
+    const url = id ? ('/api/products/' + encodeURIComponent(id)) : '/api/products';
+    const method = id ? 'PUT' : 'POST';
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert(data.error || ('保存失败（' + res.status + '）'));
+      return;
+    }
+    alert('保存成功');
+    resetProductForm();
+    loadProducts();
+  } catch (err) {
+    alert('保存出错：' + err.message);
+  }
+}
+
+window.deleteProduct = async function(id) {
+  if (!confirm('确认删除该商品吗？')) return;
+  try {
+    const res = await fetch('/api/products/' + encodeURIComponent(id), { method: 'DELETE' });
+    if (!res.ok) {
+      alert('删除失败（' + res.status + '）');
+      return;
+    }
+    loadProducts();
+  } catch (err) {
+    alert('删除出错：' + err.message);
+  }
+};
+
+async function loadReviews() {
+  const listEl = document.getElementById('reviewList');
+  try {
+    const res = await fetch('/api/reviews');
+    const data = await res.json();
+    const items = Array.isArray(data) ? data : (data.reviews || []);
+    if (!items.length) {
+      listEl.innerHTML = '<p>暂无客户评价或提问。</p>';
+      return;
+    }
+    listEl.innerHTML = items.map(r => `
+      <div class="card">
+        <div><strong>${escapeHtml(r.author || r.name || '客户')}</strong>：${escapeHtml(r.content || r.comment || r.question || '')}</div>
+        <div style="font-size:13px;color:#4b5563;margin-top:6px;">当前回复：${escapeHtml(r.reply || '暂无回复')}</div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn-sm" onclick="replyReview('${escapeAttr(String(r.id))}')">回复</button>
+          <button type="button" class="btn-sm btn-danger" onclick="deleteReview('${escapeAttr(String(r.id))}')">删除</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    listEl.innerHTML = '<p style="color:#dc2626;">读取评价失败：' + escapeHtml(err.message) + '</p>';
+  }
+}
+
+window.replyReview = async function(id) {
+  const reply = prompt('请输入回复内容：');
+  if (reply === null) return;
+  try {
+    const res = await fetch('/api/reviews/' + encodeURIComponent(id), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reply, approved: true })
+    });
+    if (!res.ok) {
+      alert('回复失败（' + res.status + '）');
+      return;
+    }
+    loadReviews();
+  } catch (err) {
+    alert('回复出错：' + err.message);
+  }
+};
+
+window.deleteReview = async function(id) {
+  if (!confirm('确认删除这条记录吗？')) return;
+  try {
+    const res = await fetch('/api/reviews/' + encodeURIComponent(id), { method: 'DELETE' });
+    if (!res.ok) {
+      alert('删除失败（' + res.status + '）');
+      return;
+    }
+    loadReviews();
+  } catch (err) {
+    alert('删除出错：' + err.message);
+  }
+};
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/'/g, "\\'");
+}
+
+document.getElementById('loginBtn').addEventListener('click', handleLogin);
+document.getElementById('adminPwdInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleLogin();
+});
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem(AUTH_KEY);
+  showPanel(false);
+});
+document.getElementById('saveProdBtn').addEventListener('click', saveProduct);
+document.getElementById('resetProdBtn').addEventListener('click', resetProductForm);
+document.getElementById('tabProducts').addEventListener('click', () => {
+  document.getElementById('productsSection').classList.remove('hidden');
+  document.getElementById('reviewsSection').classList.add('hidden');
+});
+document.getElementById('tabReviews').addEventListener('click', () => {
+  document.getElementById('productsSection').classList.add('hidden');
+  document.getElementById('reviewsSection').classList.remove('hidden');
+});
+
+showPanel(localStorage.getItem(AUTH_KEY) === '1');
+</script>
+</body>
+</html>
