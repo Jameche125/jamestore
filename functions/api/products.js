@@ -2,7 +2,7 @@ async function ensureTable(db) {
   await db.prepare(`
     CREATE TABLE IF NOT EXISTS products (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
+      name TEXT DEFAULT '',
       price TEXT DEFAULT '',
       image TEXT DEFAULT '',
       description TEXT DEFAULT '',
@@ -11,9 +11,31 @@ async function ensureTable(db) {
     )
   `).run();
 
-  try {
-    await db.prepare(`ALTER TABLE products ADD COLUMN variants TEXT DEFAULT '[]'`).run();
-  } catch (_) {}
+  const { results: cols } = await db.prepare('PRAGMA table_info(products)').all();
+  const colNames = new Set((cols || []).map(c => c.name));
+
+  const columnsToAdd = [
+    { name: 'name', def: "TEXT DEFAULT ''" },
+    { name: 'price', def: "TEXT DEFAULT ''" },
+    { name: 'image', def: "TEXT DEFAULT ''" },
+    { name: 'description', def: "TEXT DEFAULT ''" },
+    { name: 'variants', def: "TEXT DEFAULT '[]'" },
+    { name: 'created_at', def: "TEXT DEFAULT CURRENT_TIMESTAMP" }
+  ];
+
+  for (const col of columnsToAdd) {
+    if (!colNames.has(col.name)) {
+      await db.prepare(`ALTER TABLE products ADD COLUMN ${col.name} ${col.def}`).run();
+    }
+  }
+
+  if (colNames.has('title')) {
+    await db.prepare(`
+      UPDATE products
+      SET name = title
+      WHERE (name IS NULL OR name = '') AND title IS NOT NULL AND title != ''
+    `).run();
+  }
 }
 
 function parseVariants(raw) {
@@ -39,11 +61,13 @@ export async function onRequestGet(context) {
   try {
     await ensureTable(env.DB);
     const { results } = await env.DB.prepare(
-      'SELECT id, name, price, image, description, variants, created_at FROM products ORDER BY id DESC'
+      'SELECT * FROM products ORDER BY id DESC'
     ).all();
 
     const list = (results || []).map(row => ({
       ...row,
+      name: row.name || row.title || '',
+      description: row.description || row.desc || '',
       variants: parseVariants(row.variants)
     }));
 
