@@ -1,913 +1,236 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Jame store - Official Catalog</title>
-<style>
-:root {
---primary: #111827;
---accent: #16a34a;
---accent-hover: #15803d;
---tg: #0088cc;
---bg: #f8fafc;
---card: #ffffff;
---text: #1e293b;
---muted: #64748b;
---border: #e2e8f0;
---radius: 14px;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-background: var(--bg);
-color: var(--text);
-line-height: 1.5;
-padding-bottom: 90px;
-}
-/* Top Customer Support Banner */
-.top-support-bar {
-display: block;
-background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
-color: #ffffff;
-text-align: center;
-padding: 10px 16px;
-font-size: 14px;
-font-weight: 600;
-text-decoration: none;
-letter-spacing: 0.2px;
-position: sticky;
-top: 0;
-z-index: 100;
-box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-}
-.top-support-bar:hover {
-background: #16a34a;
-}
-/* Container */
-.container {
-max-width: 820px;
-margin: 0 auto;
-padding: 0 16px;
-}
-/* Store Header (Take.app style) */
-.store-banner {
-height: 140px;
-background: linear-gradient(135deg, #1e293b 0%, #0f172a 55%, #166534 100%);
-border-radius: 0 0 20px 20px;
-position: relative;
-}
-.store-header-card {
-background: var(--card);
-border-radius: var(--radius);
-padding: 18px 20px;
-margin-top: -42px;
-position: relative;
-box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-border: 1px solid var(--border);
-}
-.store-top-row {
-display: flex;
-justify-content: space-between;
-align-items: flex-start;
-gap: 12px;
-flex-wrap: wrap;
-}
-.store-identity {
-display: flex;
-align-items: center;
-gap: 14px;
-}
-.store-avatar {
-width: 64px;
-height: 64px;
-border-radius: 16px;
-background: #111827;
-color: #fff;
-font-size: 26px;
-font-weight: 800;
-display: flex;
-align-items: center;
-justify-content: center;
-flex-shrink: 0;
-box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-.store-title-wrap h1 {
-font-size: 22px;
-font-weight: 800;
-color: var(--primary);
-display: flex;
-align-items: center;
-gap: 8px;
-}
-.verified-badge {
-display: inline-flex;
-align-items: center;
-background: #dcfce7;
-color: #15803d;
-font-size: 11px;
-font-weight: 700;
-padding: 2px 8px;
-border-radius: 999px;
-}
-.store-subtitle {
-font-size: 13px;
-color: var(--muted);
-margin-top: 4px;
-}
-/* Language Selector */
-.lang-select {
-padding: 7px 12px;
-border-radius: 10px;
-border: 1px solid var(--border);
-background: #f8fafc;
-font-size: 13px;
-font-weight: 600;
-color: var(--text);
-cursor: pointer;
-outline: none;
-}
-/* Search & Categories */
-.controls-bar {
-margin-top: 18px;
-display: flex;
-flex-direction: column;
-gap: 12px;
-}
-.search-input {
-width: 100%;
-padding: 11px 16px;
-border-radius: 12px;
-border: 1px solid var(--border);
-background: var(--card);
-font-size: 14px;
-outline: none;
-transition: border-color 0.2s;
-}
-.search-input:focus {
-border-color: var(--accent);
-}
-.category-tabs {
-display: flex;
-gap: 8px;
-overflow-x: auto;
-padding-bottom: 4px;
-scrollbar-width: none;
-}
-.category-tabs::-webkit-scrollbar { display: none; }
-.cat-btn {
-padding: 7px 14px;
-border-radius: 999px;
-border: 1px solid var(--border);
-background: var(--card);
-color: var(--muted);
-font-size: 13px;
-font-weight: 600;
-cursor: pointer;
-white-space: nowrap;
-transition: all 0.15s;
-}
-.cat-btn.active {
-background: var(--primary);
-color: #fff;
-border-color: var(--primary);
-}
-/* Product Grid (Take.app card list) */
-.product-grid {
-display: grid;
-grid-template-columns: repeat(2, 1fr);
-gap: 14px;
-margin-top: 16px;
-}
-@media (max-width: 560px) {
-.product-grid { grid-template-columns: 1fr; }
-}
-.product-card {
-background: var(--card);
-border: 1px solid var(--border);
-border-radius: var(--radius);
-overflow: hidden;
-display: flex;
-flex-direction: column;
-cursor: pointer;
-transition: transform 0.15s, box-shadow 0.15s;
-}
-.product-card:hover {
-transform: translateY(-2px);
-box-shadow: 0 8px 20px rgba(15,23,42,0.07);
-}
-.product-img {
-width: 100%;
-height: 175px;
-object-fit: cover;
-background: #e2e8f0;
-}
-.product-body {
-padding: 14px;
-display: flex;
-flex-direction: column;
-flex: 1;
-justify-content: space-between;
-}
-.product-cat-tag {
-font-size: 11px;
-color: var(--muted);
-font-weight: 600;
-text-transform: uppercase;
-margin-bottom: 4px;
-}
-.product-title {
-font-size: 16px;
-font-weight: 700;
-color: var(--primary);
-margin-bottom: 6px;
-}
-.product-desc-preview {
-font-size: 13px;
-color: var(--muted);
-display: -webkit-box;
--webkit-line-clamp: 2;
--webkit-box-orient: vertical;
-overflow: hidden;
-margin-bottom: 12px;
-}
-.product-footer {
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding-top: 10px;
-border-top: 1px solid #f1f5f9;
-}
-.product-price {
-font-size: 17px;
-font-weight: 800;
-color: var(--accent);
-}
-.view-btn {
-background: #f1f5f9;
-color: var(--primary);
-border: none;
-padding: 6px 12px;
-border-radius: 8px;
-font-size: 12px;
-font-weight: 700;
-cursor: pointer;
-}
-.product-card:hover .view-btn {
-background: var(--primary);
-color: #fff;
-}
-/* Single Product Detail View */
-.detail-view {
-display: none;
-margin-top: 16px;
-}
-.detail-view.active {
-display: block;
-}
-.back-btn {
-display: inline-flex;
-align-items: center;
-gap: 6px;
-background: var(--card);
-border: 1px solid var(--border);
-padding: 8px 14px;
-border-radius: 10px;
-font-size: 13px;
-font-weight: 600;
-color: var(--text);
-cursor: pointer;
-margin-bottom: 14px;
-}
-.detail-card {
-background: var(--card);
-border: 1px solid var(--border);
-border-radius: var(--radius);
-overflow: hidden;
-box-shadow: 0 4px 18px rgba(0,0,0,0.04);
-}
-.detail-hero-img {
-width: 100%;
-max-height: 360px;
-object-fit: cover;
-background: #e2e8f0;
-}
-.detail-content {
-padding: 20px;
-}
-.detail-title {
-font-size: 22px;
-font-weight: 800;
-color: var(--primary);
-margin-bottom: 6px;
-}
-.detail-price {
-font-size: 22px;
-font-weight: 800;
-color: var(--accent);
-margin-bottom: 14px;
-}
-.detail-desc {
-font-size: 14px;
-color: #334155;
-white-space: pre-line;
-margin-bottom: 20px;
-background: #f8fafc;
-padding: 14px;
-border-radius: 10px;
-border: 1px solid var(--border);
-}
-/* Variants Selector */
-.variants-box {
-margin-bottom: 20px;
-}
-.variants-label {
-font-size: 13px;
-font-weight: 700;
-margin-bottom: 8px;
-color: var(--primary);
-}
-.variant-pills {
-display: flex;
-flex-wrap: wrap;
-gap: 8px;
-}
-.variant-pill {
-padding: 8px 14px;
-border-radius: 10px;
-border: 1.5px solid var(--border);
-background: #fff;
-font-size: 13px;
-font-weight: 600;
-cursor: pointer;
-}
-.variant-pill.selected {
-border-color: var(--accent);
-background: #f0fdf4;
-color: #15803d;
-}
-/* Direct Order Action Buttons inside Detail Page */
-.order-cta-group {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 10px;
-margin-top: 10px;
-}
-@media (max-width: 480px) {
-.order-cta-group { grid-template-columns: 1fr; }
-}
-.cta-btn {
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 8px;
-padding: 13px 16px;
-border-radius: 12px;
-font-size: 14px;
-font-weight: 700;
-color: #fff;
-text-decoration: none;
-border: none;
-cursor: pointer;
-}
-.cta-wa { background: #25D366; }
-.cta-wa:hover { background: #1ebe5d; }
-.cta-tg { background: #0088cc; }
-.cta-tg:hover { background: #0077b3; }
-/* Reviews & Q&A Section */
-.reviews-section {
-background: var(--card);
-border: 1px solid var(--border);
-border-radius: var(--radius);
-padding: 20px;
-margin-top: 16px;
-}
-.reviews-section h3 {
-font-size: 17px;
-font-weight: 800;
-margin-bottom: 14px;
-color: var(--primary);
-}
-.review-item {
-padding: 12px 0;
-border-bottom: 1px solid #f1f5f9;
-}
-.review-item:last-child { border-bottom: none; }
-.review-header {
-display: flex;
-justify-content: space-between;
-font-size: 13px;
-margin-bottom: 4px;
-}
-.review-author { font-weight: 700; color: var(--primary); }
-.review-stars { color: #f59e0b; }
-.review-text { font-size: 14px; color: #334155; }
-.admin-reply-box {
-margin-top: 8px;
-background: #f0fdf4;
-border-inline-start: 3px solid #16a34a;
-padding: 8px 12px;
-border-radius: 6px;
-font-size: 13px;
-color: #14532d;
-}
-/* Leave a Review/Question Form */
-.review-form {
-margin-top: 18px;
-padding-top: 16px;
-border-top: 1px solid var(--border);
-display: flex;
-flex-direction: column;
-gap: 10px;
-}
-.form-row {
-display: flex;
-gap: 10px;
-}
-.form-input, .form-textarea, .form-select {
-width: 100%;
-padding: 10px 12px;
-border: 1px solid var(--border);
-border-radius: 10px;
-font-size: 14px;
-font-family: inherit;
-}
-.submit-review-btn {
-background: var(--primary);
-color: #fff;
-border: none;
-padding: 11px 16px;
-border-radius: 10px;
-font-size: 14px;
-font-weight: 700;
-cursor: pointer;
-}
-.submit-msg {
-font-size: 13px;
-color: #15803d;
-font-weight: 600;
-display: none;
-}
-/* Floating WhatsApp & Telegram Buttons on Product Detail Page */
-.floating-contact-dock {
-position: fixed;
-right: 18px;
-bottom: 22px;
-display: none;
-flex-direction: column;
-gap: 12px;
-z-index: 999;
-}
-.floating-contact-dock.active {
-display: flex;
-}
-.float-circle {
-width: 54px;
-height: 54px;
-border-radius: 50%;
-display: flex;
-align-items: center;
-justify-content: center;
-color: #fff;
-box-shadow: 0 6px 18px rgba(0,0,0,0.22);
-text-decoration: none;
-transition: transform 0.18s;
-}
-.float-circle:hover {
-transform: scale(1.08);
-}
-.float-wa { background: #25D366; }
-.float-tg { background: #0088cc; }
-.float-circle svg {
-width: 28px;
-height: 28px;
-fill: currentColor;
-}
-.empty-state {
-text-align: center;
-padding: 40px 20px;
-color: var(--muted);
-font-size: 14px;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jamestore</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f7f8fa; color: #111827; }
+    .top-banner { background: #111827; color: #fff; text-align: center; padding: 9px 14px; font-size: 13px; }
+    .header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 14px 20px; position: sticky; top: 0; z-index: 20; }
+    .header-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
+    .lang-select { padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; background: #fff; }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px 80px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .card-img { width: 100%; height: 180px; object-fit: cover; background: #f3f4f6; display: block; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .card-price { font-size: 17px; font-weight: 800; color: #0f766e; }
+    .card-desc { font-size: 13px; color: #6b7280; line-height: 1.45; margin: 0; }
+    .variants { display: flex; flex-wrap: wrap; gap: 6px; }
+    .var-btn { border: 1px solid #d1d5db; background: #fff; color: #111827; padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .var-btn.active { border-color: #111827; background: #111827; color: #fff; }
+    .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+    .btn-wa, .btn-tg { flex: 1; text-align: center; text-decoration: none; padding: 9px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #fff; }
+    .btn-wa { background: #16a34a; }
+    .btn-tg { background: #0284c7; }
+    .float-bar { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 30; }
+    .float-btn { text-decoration: none; color: #fff; padding: 11px 15px; border-radius: 999px; font-size: 13px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,0.16); }
+    .empty { text-align: center; padding: 48px 16px; color: #6b7280; background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; }
+  </style>
 </head>
 <body>
-<!-- Top Fixed Customer Support Banner -->
-<a class="top-support-bar" href="https://wa.me/85284129324?s=p" target="_blank" rel="noopener">
-👉🏻Contact customer support for help👈🏿
-</a>
-<div class="container">
-<!-- Banner & Store Header -->
-<div class="store-banner"></div>
-<div class="store-header-card">
-<div class="store-top-row">
-<div class="store-identity">
-<div class="store-avatar">JS</div>
-<div class="store-title-wrap">
-<h1>Jame store <span class="verified-badge" data-i18n="verified">Official</span></h1>
-<div class="store-subtitle" data-i18n="subtitle">Select a product below & contact us directly on WhatsApp or Telegram to order.</div>
-</div>
-</div>
-<div>
-<select id="langSelect" class="lang-select" aria-label="Language">
-<option value="en">🇬🇧 English</option>
-<option value="es">🇪🇸 Español</option>
-<option value="it">🇮🇹 Italiano</option>
-<option value="fr">🇫🇷 Français</option>
-<option value="nl">🇳🇱 Nederlands</option>
-<option value="he">🇮🇱 עברית</option>
-</select>
-</div>
-</div>
-</div>
-<!-- Catalog List View -->
-<div id="catalogView">
-<div class="controls-bar">
-<input type="text" id="searchInput" class="search-input" data-i18n-placeholder="searchPlaceholder" placeholder="Search products..." />
-<div class="category-tabs" id="categoryTabs"></div>
-</div>
-<div class="product-grid" id="productGrid"></div>
-<div class="empty-state" id="emptyState" style="display:none;" data-i18n="noProducts">No products found.</div>
-</div>
-<!-- Single Product Detail View -->
-<div id="detailView" class="detail-view">
-<button class="back-btn" id="backBtn">← <span data-i18n="back">Back to Catalog</span></button>
-<div class="detail-card">
-<img id="detailImg" class="detail-hero-img" src="" alt="" />
-<div class="detail-content">
-<div class="product-cat-tag" id="detailCat"></div>
-<h2 class="detail-title" id="detailTitle"></h2>
-<div class="detail-price" id="detailPrice"></div>
-<div class="variants-box" id="variantsBox" style="display:none;">
-<div class="variants-label" data-i18n="selectOption">Select Option:</div>
-<div class="variant-pills" id="variantPills"></div>
-</div>
-<div class="detail-desc" id="detailDesc"></div>
-<div class="order-cta-group">
-<a id="detailWaBtn" class="cta-btn cta-wa" href="https://wa.me/85284129324?s=p" target="_blank" rel="noopener">
-<span data-i18n="orderWa">Order via WhatsApp</span>
-</a>
-<a id="detailTgBtn" class="cta-btn cta-tg" href="https://t.me/JameCN" target="_blank" rel="noopener">
-<span data-i18n="orderTg">Order via Telegram</span>
-</a>
-</div>
-</div>
-</div>
-<!-- Customer Questions & Reviews -->
-<div class="reviews-section">
-<h3 data-i18n="reviewsTitle">Customer Questions & Reviews</h3>
-<div id="reviewsList"></div>
-<form class="review-form" id="reviewForm">
-<div style="font-weight:700; font-size:14px;" data-i18n="askOrReview">Leave a Question or Review</div>
-<div class="form-row">
-<input type="text" id="revName" class="form-input" required data-i18n-placeholder="yourName" placeholder="Your Name" />
-<select id="revRating" class="form-select" style="max-width:140px;">
-<option value="5">★★★★★ (5)</option>
-<option value="4">★★★★☆ (4)</option>
-<option value="3">★★★☆☆ (3)</option>
-<option value="2">★★☆☆☆ (2)</option>
-<option value="1">★☆☆☆☆ (1)</option>
-</select>
-</div>
-<textarea id="revComment" class="form-textarea" rows="3" required data-i18n-placeholder="yourQuestion" placeholder="Write your question or review here..."></textarea>
-<button type="submit" class="submit-review-btn" data-i18n="submitBtn">Submit</button>
-<div class="submit-msg" id="submitMsg" data-i18n="submitSuccess">Thank you! Your message has been submitted and will appear after admin review.</div>
-</form>
-</div>
-</div>
-</div>
-<!-- Floating WhatsApp & Telegram Buttons (Only active inside Single Product Page) -->
-<div class="floating-contact-dock" id="floatingDock">
-<a class="float-circle float-wa" id="floatWaLink" href="https://wa.me/85284129324?s=p" target="_blank" rel="noopener" title="WhatsApp">
-<svg viewBox="0 0 32 32"><path d="M16 3C8.82 3 3 8.82 3 16c0 2.29.6 4.52 1.74 6.49L3 29l6.69-1.72A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm0 23.6c-2.06 0-4.08-.55-5.84-1.6l-.42-.25-3.97 1.02 1.06-3.87-.27-.44A10.55 10.55 0 0 1 5.4 16C5.4 10.16 10.16 5.4 16 5.4S26.6 10.16 26.6 16 21.84 26.6 16 26.6zm5.81-7.92c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.71.16-.21.32-.82 1.03-1 1.24-.18.21-.37.24-.69.08-.32-.16-1.34-.49-2.56-1.58-.95-.84-1.58-1.89-1.77-2.21-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.55-.08-.16-.71-1.72-.98-2.35-.26-.62-.52-.53-.71-.54h-.61c-.21 0-.55.08-.84.4-.29.32-1.11 1.08-1.11 2.64s1.14 3.06 1.3 3.27c.16.21 2.24 3.42 5.43 4.8.76.33 1.35.52 1.81.67.76.24 1.45.21 2 .13.61-.09 1.88-.77 2.14-1.51.26-.74.26-1.37.18-1.51-.08-.13-.29-.21-.61-.37z"/></svg>
-</a>
-<a class="float-circle float-tg" id="floatTgLink" href="https://t.me/JameCN" target="_blank" rel="noopener" title="Telegram">
-<svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-</a>
-</div>
+  <div id="topBanner" class="top-banner">24/7 Support Available · Instant chat on WhatsApp & Telegram</div>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">jamestore</div>
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="it">Italiano</option>
+        <option value="he">עברית (RTL)</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="productGrid" class="grid">
+      <div class="empty">Loading products...</div>
+    </div>
+  </main>
+
+  <div class="float-bar">
+    <a id="floatWa" class="float-btn btn-wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+    <a id="floatTg" class="float-btn btn-tg" href="https://t.me/" target="_blank" rel="noopener">Telegram</a>
+  </div>
+
 <script>
+const WHATSAPP_NUMBER = ''; // 可填纯数字区号+号码，如 491700000000
+const TELEGRAM_USER = '';   // 可填 Telegram 用户名，如 jamestore_support
+
 const I18N = {
-en: {
-dir: "ltr",
-verified: "Official",
-subtitle: "Select a product below & contact us directly on WhatsApp or Telegram to order.",
-searchPlaceholder: "Search products...",
-all: "All",
-viewDetails: "Details",
-noProducts: "No products found.",
-back: "Back to Catalog",
-selectOption: "Select Option:",
-orderWa: "Inquire on WhatsApp",
-orderTg: "Inquire on Telegram",
-reviewsTitle: "Customer Questions & Reviews",
-noReviews: "No questions or reviews yet. Be the first to ask!",
-storeReply: "Jame store Reply:",
-askOrReview: "Leave a Question or Review",
-yourName: "Your Name",
-yourQuestion: "Write your question or review here...",
-submitBtn: "Submit",
-submitSuccess: "Thank you! Submitted successfully. It will appear after admin review."
-},
-es: {
-dir: "ltr",
-verified: "Oficial",
-subtitle: "Elige un producto y contáctanos directamente por WhatsApp o Telegram para pedir.",
-searchPlaceholder: "Buscar productos...",
-all: "Todos",
-viewDetails: "Ver más",
-noProducts: "No se encontraron productos.",
-back: "Volver al catálogo",
-selectOption: "Selecciona una opción:",
-orderWa: "Consultar por WhatsApp",
-orderTg: "Consultar por Telegram",
-reviewsTitle: "Preguntas y Reseñas de Clientes",
-noReviews: "Aún no hay preguntas ni reseñas. ¡Sé el primero!",
-storeReply: "Respuesta de Jame store:",
-askOrReview: "Deja una pregunta o reseña",
-yourName: "Tu nombre",
-yourQuestion: "Escribe tu pregunta o comentario aquí...",
-submitBtn: "Enviar",
-submitSuccess: "¡Gracias! Enviado correctamente. Aparecerá tras la revisión del administrador."
-},
-it: {
-dir: "ltr",
-verified: "Ufficiale",
-subtitle: "Scegli un prodotto e contattaci direttamente su WhatsApp o Telegram per ordinare.",
-searchPlaceholder: "Cerca prodotti...",
-all: "Tutti",
-viewDetails: "Dettagli",
-noProducts: "Nessun prodotto trovato.",
-back: "Torna al catalogo",
-selectOption: "Seleziona opzione:",
-orderWa: "Contatta su WhatsApp",
-orderTg: "Contatta su Telegram",
-reviewsTitle: "Domande e Recensioni dei Clienti",
-noReviews: "Ancora nessuna domanda o recensione.",
-storeReply: "Risposta di Jame store:",
-askOrReview: "Lascia una domanda o recensione",
-yourName: "Il tuo nome",
-yourQuestion: "Scrivi qui la tua domanda o recensione...",
-submitBtn: "Invia",
-submitSuccess: "Grazie! Inviato con successo. Sarà visibile dopo l'approvazione."
-},
-fr: {
-dir: "ltr",
-verified: "Officiel",
-subtitle: "Choisissez un produit et contactez-nous directement sur WhatsApp ou Telegram.",
-searchPlaceholder: "Rechercher des produits...",
-all: "Tout",
-viewDetails: "Détails",
-noProducts: "Aucun produit trouvé.",
-back: "Retour au catalogue",
-selectOption: "Choisir une option :",
-orderWa: "Contacter sur WhatsApp",
-orderTg: "Contacter sur Telegram",
-reviewsTitle: "Questions et Avis Clients",
-noReviews: "Aucune question ou avis pour le moment.",
-storeReply: "Réponse de Jame store :",
-askOrReview: "Poser une question ou laisser un avis",
-yourName: "Votre nom",
-yourQuestion: "Écrivez votre question ou avis ici...",
-submitBtn: "Envoyer",
-submitSuccess: "Merci ! Votre message a été envoyé et apparaîtra après validation."
-},
-nl: {
-dir: "ltr",
-verified: "Officieel",
-subtitle: "Kies een product en neem direct contact op via WhatsApp of Telegram om te bestellen.",
-searchPlaceholder: "Zoek producten...",
-all: "Alles",
-viewDetails: "Bekijken",
-noProducts: "Geen producten gevonden.",
-back: "Terug naar catalogus",
-selectOption: "Kies een optie:",
-orderWa: "Bestel via WhatsApp",
-orderTg: "Bestel via Telegram",
-reviewsTitle: "Vragen & Beoordelingen van Klanten",
-noReviews: "Nog geen vragen of beoordelingen.",
-storeReply: "Reactie van Jame store:",
-askOrReview: "Stel een vraag of laat een beoordeling achter",
-yourName: "Je naam",
-yourQuestion: "Schrijf hier je vraag of beoordeling...",
-submitBtn: "Versturen",
-submitSuccess: "Bedankt! Verzonden en zichtbaar na goedkeuring."
-},
-he: {
-dir: "rtl",
-verified: "רשמי",
-subtitle: "בחר מוצר למטה וצור איתנו קשר ישירות בוואטסאפ או בטלגרם להזמנה.",
-searchPlaceholder: "חיפוש מוצרים...",
-all: "הכל",
-viewDetails: "פרטים",
-noProducts: "לא נמצאו מוצרים.",
-back: "חזרה לקטלוג",
-selectOption: "בחר אפשרות:",
-orderWa: "הזמנה בוואטסאפ",
-orderTg: "הזמנה בטלגרם",
-reviewsTitle: "שאלות וביקורות לקוחות",
-noReviews: "אין עדיין שאלות או ביקורות.",
-storeReply: "תגובת Jame store:",
-askOrReview: "השאר שאלה או ביקורת",
-yourName: "השם שלך",
-yourQuestion: "כתוב את השאלה או הביקורת שלך כאן...",
-submitBtn: "שלח",
-submitSuccess: "תודה! ההודעה נשלחה ותפורסם לאחר אישור."
-}
+  en: {
+    dir: 'ltr',
+    banner: '24/7 Support Available · Instant chat on WhatsApp & Telegram',
+    empty: 'No products available yet.',
+    error: 'Failed to load products.',
+    wa: 'WhatsApp',
+    tg: 'Telegram',
+    askPrefix: 'Hi jamestore, I am interested in'
+  },
+  de: {
+    dir: 'ltr',
+    banner: '24/7 Support verfügbar · Direktchat per WhatsApp & Telegram',
+    empty: 'Noch keine Produkte verfügbar.',
+    error: 'Produkte konnten nicht geladen werden.',
+    wa: 'WhatsApp',
+    tg: 'Telegram',
+    askPrefix: 'Hallo jamestore, ich interessiere mich für'
+  },
+  fr: {
+    dir: 'ltr',
+    banner: 'Support 24/7 disponible · Chat direct sur WhatsApp & Telegram',
+    empty: 'Aucun produit disponible pour le moment.',
+    error: 'Impossible de charger les produits.',
+    wa: 'WhatsApp',
+    tg: 'Telegram',
+    askPrefix: 'Bonjour jamestore, je suis intéressé par'
+  },
+  es: {
+    dir: 'ltr',
+    banner: 'Soporte 24/7 disponible · Chat directo por WhatsApp y Telegram',
+    empty: 'No hay productos disponibles todavía.',
+    error: 'No se pudieron cargar los productos.',
+    wa: 'WhatsApp',
+    tg: 'Telegram',
+    askPrefix: 'Hola jamestore, me interesa'
+  },
+  it: {
+    dir: 'ltr',
+    banner: 'Supporto 24/7 disponibile · Chat diretta su WhatsApp e Telegram',
+    empty: 'Nessun prodotto disponibile al momento.',
+    error: 'Impossibile caricare i prodotti.',
+    wa: 'WhatsApp',
+    tg: 'Telegram',
+    askPrefix: 'Ciao jamestore, sono interessato a'
+  },
+  he: {
+    dir: 'rtl',
+    banner: 'תמיכה 24/7 זמינה · צ׳אט מיידי ב-WhatsApp וב-Telegram',
+    empty: 'אין מוצרים זמינים כרגע.',
+    error: 'טעינת המוצרים נכשלה.',
+    wa: 'WhatsApp',
+    tg: 'Telegram',
+    askPrefix: 'שלום jamestore, אני מתעניין ב'
+  }
 };
-let currentLang = localStorage.getItem("jamestore_lang") || "en";
-let allProducts = [];
-let selectedCategory = "ALL";
-let activeProduct = null;
-let selectedVariant = null;
-function getLocalizedField(product, prefix) {
-return product[⁠${prefix}_${currentLang}⁠] || product[⁠${prefix}_en⁠] || "";
+
+let productsData = [];
+let selectedVariantIndex = {};
+
+function getLang() {
+  return I18N[document.getElementById('langSelect').value] || I18N.en;
 }
-function applyTranslations() {
-const t = I18N[currentLang] || I18N.en;
-document.documentElement.lang = currentLang;
-document.documentElement.dir = t.dir;
-document.getElementById("langSelect").value = currentLang;
-document.querySelectorAll("[data-i18n]").forEach(el => {
-const key = el.getAttribute("data-i18n");
-if (t[key]) el.textContent = t[key];
-});
-document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-const key = el.getAttribute("data-i18n-placeholder");
-if (t[key]) el.placeholder = t[key];
-});
-renderCategories();
-renderProducts();
-if (activeProduct) {
-renderProductDetail(activeProduct);
+
+function buildContactLinks(product, variant) {
+  const t = getLang();
+  const title = product.name || product.title || 'Product';
+  const varLabel = variant && (variant.name || variant.price)
+    ? ` (${[variant.name, variant.price].filter(Boolean).join(' - ')})`
+    : '';
+  const msg = encodeURIComponent(`${t.askPrefix}: ${title}${varLabel}`);
+  const waHref = WHATSAPP_NUMBER
+    ? `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`
+    : `https://wa.me/?text=${msg}`;
+  const tgHref = TELEGRAM_USER
+    ? `https://t.me/${TELEGRAM_USER}?text=${msg}`
+    : `https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${msg}`;
+  return { waHref, tgHref };
 }
+
+function applyLanguage() {
+  const langCode = document.getElementById('langSelect').value;
+  const t = I18N[langCode] || I18N.en;
+  document.documentElement.lang = langCode;
+  document.documentElement.dir = t.dir;
+  document.getElementById('topBanner').textContent = t.banner;
+  document.getElementById('floatWa').textContent = t.wa;
+  document.getElementById('floatTg').textContent = t.tg;
+  renderProducts();
 }
-async function loadProducts() {
-try {
-const res = await fetch("/api/products");
-const data = await res.json();
-allProducts = data.products || [];
-} catch (e) {
-allProducts = [];
-}
-applyTranslations();
-}
-function renderCategories() {
-const t = I18N[currentLang] || I18N.en;
-const tabsEl = document.getElementById("categoryTabs");
-const cats = ["ALL", ...new Set(allProducts.map(p => p.category).filter(Boolean))];
-tabsEl.innerHTML = cats.map(c => {
-const label = c === "ALL" ? t.all : c;
-const activeClass = selectedCategory === c ? "active" : "";
-return ⁠<button class="cat-btn ${activeClass}" onclick="selectCategory('${c.replace(/'/g, "\\'")}')">${label}</button>⁠;
-}).join("");
-}
-function selectCategory(cat) {
-selectedCategory = cat;
-renderCategories();
-renderProducts();
-}
+
 function renderProducts() {
-const t = I18N[currentLang] || I18N.en;
-const grid = document.getElementById("productGrid");
-const empty = document.getElementById("emptyState");
-const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
-const filtered = allProducts.filter(p => {
-const matchCat = selectedCategory === "ALL" || p.category === selectedCategory;
-const title = getLocalizedField(p, "title").toLowerCase();
-const desc = getLocalizedField(p, "desc").toLowerCase();
-const matchKw = !keyword || title.includes(keyword) || desc.includes(keyword) || (p.category || "").toLowerCase().includes(keyword);
-return matchCat && matchKw;
-});
-if (filtered.length === 0) {
-grid.innerHTML = "";
-empty.style.display = "block";
-return;
+  const grid = document.getElementById('productGrid');
+  const t = getLang();
+
+  if (!Array.isArray(productsData) || !productsData.length) {
+    grid.innerHTML = `<div class="empty">${escapeHtml(t.empty)}</div>`;
+    return;
+  }
+
+  grid.innerHTML = productsData.map((p, idx) => {
+    const key = String(p.id ?? idx);
+    const variants = Array.isArray(p.variants) ? p.variants : [];
+    const activeIdx = selectedVariantIndex[key] ?? 0;
+    const activeVar = variants[activeIdx] || null;
+    const displayPrice = (activeVar && activeVar.price) || p.price || '';
+    const { waHref, tgHref } = buildContactLinks(p, activeVar);
+
+    const varHtml = variants.length
+      ? `<div class="variants">${variants.map((v, vIdx) => `
+          <button type="button" class="var-btn ${vIdx === activeIdx ? 'active' : ''}" onclick="selectVariant('${escapeAttr(key)}', ${vIdx})">
+            ${escapeHtml(v.name || 'Option')}${v.price ? ` · ${escapeHtml(v.price)}` : ''}
+          </button>
+        `).join('')}</div>`
+      : '';
+
+    const imgSrc = p.image || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%25" height="100%25" fill="%23e5e7eb"/><text x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%236b7280" font-size="18">jamestore</text></svg>';
+
+    return `
+      <article class="card">
+        <img class="card-img" src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.name || p.title || '')}" />
+        <div class="card-body">
+          <h2 class="card-title">${escapeHtml(p.name || p.title || 'Product')}</h2>
+          ${displayPrice ? `<div class="card-price">${escapeHtml(displayPrice)}</div>` : ''}
+          ${p.description ? `<p class="card-desc">${escapeHtml(p.description)}</p>` : ''}
+          ${varHtml}
+          <div class="actions">
+            <a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a>
+            <a class="btn-tg" href="${escapeAttr(tgHref)}" target="_blank" rel="noopener">${escapeHtml(t.tg)}</a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
 }
-empty.style.display = "none";
-grid.innerHTML = filtered.map(p => {
-const title = getLocalizedField(p, "title");
-const desc = getLocalizedField(p, "desc");
-const img = p.image_url || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80";
-return ⁠<div class="product-card" onclick="openProduct(${p.id})"> <img class="product-img" src="${img}" alt="${title}" loading="lazy" /> <div class="product-body"> <div> <div class="product-cat-tag">${p.category || "General"}</div> <div class="product-title">${title}</div> <div class="product-desc-preview">${desc}</div> </div> <div class="product-footer"> <div class="product-price">${p.price}</div> <button class="view-btn">${t.viewDetails}</button> </div> </div> </div>⁠;
-}).join("");
-}
-function openProduct(id) {
-const p = allProducts.find(item => item.id === id);
-if (!p) return;
-activeProduct = p;
-selectedVariant = null;
-document.getElementById("catalogView").style.display = "none";
-document.getElementById("detailView").classList.add("active");
-document.getElementById("floatingDock").classList.add("active");
-window.scrollTo({ top: 0, behavior: "smooth" });
-renderProductDetail(p);
-loadReviews(p.id);
-}
-function renderProductDetail(p) {
-const title = getLocalizedField(p, "title");
-const desc = getLocalizedField(p, "desc");
-const img = p.image_url || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80";
-document.getElementById("detailImg").src = img;
-document.getElementById("detailCat").textContent = p.category || "General";
-document.getElementById("detailTitle").textContent = title;
-document.getElementById("detailDesc").textContent = desc;
-let variants = [];
-try { variants = JSON.parse(p.variants_json || "[]"); } catch (e) {}
-const variantsBox = document.getElementById("variantsBox");
-const variantPills = document.getElementById("variantPills");
-if (variants.length > 0) {
-if (!selectedVariant) selectedVariant = variants[0];
-variantsBox.style.display = "block";
-document.getElementById("detailPrice").textContent = selectedVariant.price || p.price;
-variantPills.innerHTML = variants.map((v, idx) => {
-const isSel = selectedVariant && selectedVariant.name === v.name ? "selected" : "";
-return ⁠<button type="button" class="variant-pill ${isSel}" onclick="chooseVariant(${idx})">${v.name} · ${v.price}</button>⁠;
-}).join("");
-} else {
-variantsBox.style.display = "none";
-document.getElementById("detailPrice").textContent = p.price;
-}
-// Keep exact required links
-const waUrl = "https://wa.me/85284129324?s=p";
-const tgUrl = "https://t.me/JameCN";
-document.getElementById("detailWaBtn").href = waUrl;
-document.getElementById("detailTgBtn").href = tgUrl;
-document.getElementById("floatWaLink").href = waUrl;
-document.getElementById("floatTgLink").href = tgUrl;
-}
-function chooseVariant(index) {
-if (!activeProduct) return;
-let variants = [];
-try { variants = JSON.parse(activeProduct.variants_json || "[]"); } catch (e) {}
-if (variants[index]) {
-selectedVariant = variants[index];
-renderProductDetail(activeProduct);
-}
-}
-async function loadReviews(productId) {
-const t = I18N[currentLang] || I18N.en;
-const listEl = document.getElementById("reviewsList");
-listEl.innerHTML = ⁠<div style="color:#64748b;font-size:13px;">Loading...</div>⁠;
-try {
-const res = await fetch(⁠/api/reviews?product_id=${productId}⁠);
-const data = await res.json();
-const reviews = data.reviews || [];
-if (reviews.length === 0) {
-listEl.innerHTML = ⁠<div style="color:#64748b;font-size:13px;">${t.noReviews}</div>⁠;
-return;
-}
-listEl.innerHTML = reviews.map(r => {
-const stars = "★".repeat(r.rating || 5) + "☆".repeat(5 - (r.rating || 5));
-const replyHtml = r.admin_reply
-? ⁠<div class="admin-reply-box"><strong>${t.storeReply}</strong> ${escapeHtml(r.admin_reply)}</div>⁠
-: "";
-return ⁠<div class="review-item"> <div class="review-header"> <span class="review-author">${escapeHtml(r.author_name)}</span> <span class="review-stars">${stars}</span> </div> <div class="review-text">${escapeHtml(r.comment)}</div> ${replyHtml} </div>⁠;
-}).join("");
-} catch (e) {
-listEl.innerHTML = "";
-}
-}
-function escapeHtml(str) {
-return String(str || "")
-.replace(/&/g, "&")
-.replace(/</g, "<")
-.replace(/>/g, ">")
-.replace(/"/g, """);
-}
-document.getElementById("backBtn").addEventListener("click", () => {
-activeProduct = null;
-document.getElementById("detailView").classList.remove("active");
-document.getElementById("floatingDock").classList.remove("active");
-document.getElementById("catalogView").style.display = "block";
-});
-document.getElementById("langSelect").addEventListener("change", (e) => {
-currentLang = e.target.value;
-localStorage.setItem("jamestore_lang", currentLang);
-applyTranslations();
-});
-document.getElementById("searchInput").addEventListener("input", renderProducts);
-document.getElementById("reviewForm").addEventListener("submit", async (e) => {
-e.preventDefault();
-if (!activeProduct) return;
-const payload = {
-action: "submit",
-product_id: activeProduct.id,
-author_name: document.getElementById("revName").value.trim(),
-rating: Number(document.getElementById("revRating").value),
-comment: document.getElementById("revComment").value.trim()
+
+window.selectVariant = function(productKey, vIdx) {
+  selectedVariantIndex[productKey] = vIdx;
+  renderProducts();
 };
-const res = await fetch("/api/reviews", {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify(payload)
-});
-if (res.ok) {
-document.getElementById("reviewForm").reset();
-const msg = document.getElementById("submitMsg");
-msg.style.display = "block";
-setTimeout(() => { msg.style.display = "none"; }, 5000);
+
+async function loadProducts() {
+  const grid = document.getElementById('productGrid');
+  const t = getLang();
+  try {
+    const res = await fetch('/api/products');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    productsData = Array.isArray(data) ? data : (data.products || []);
+    renderProducts();
+  } catch (_) {
+    grid.innerHTML = `<div class="empty">${escapeHtml(t.error)}</div>`;
+  }
 }
-});
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+document.getElementById('langSelect').addEventListener('change', applyLanguage);
+applyLanguage();
 loadProducts();
 </script>
 </body>
