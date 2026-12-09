@@ -96,11 +96,74 @@ function parseVariants(raw) {
   }
 }
 
-function extractId(request) {
+function extractId(request, body = {}) {
+  if (body && body.id !== undefined && body.id !== null && String(body.id).trim() !== '') {
+    return String(body.id).trim();
+  }
   const url = new URL(request.url);
+  const queryId = url.searchParams.get('id');
+  if (queryId) return queryId.trim();
   const parts = url.pathname.split('/').filter(Boolean);
   const last = parts[parts.length - 1];
-  return url.searchParams.get('id') || (last && last !== 'products' ? last : '');
+  return last && last !== 'products' ? last.trim() : '';
+}
+
+async function performUpdate(db, cols, id, body) {
+  const name = String(body.name || body.title || '').trim();
+  const category = String(body.category ?? '').trim();
+  const variants = parseVariants(body.variants);
+  const price = String(
+    body.price || (variants[0] && variants[0].price) || ''
+  ).trim();
+  const image = String(body.image || '').trim();
+  const description = String(body.description || body.desc || '').trim();
+
+  if (!name) {
+    return new Response(JSON.stringify({ error: '请填写商品名称' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  const variantsJson = JSON.stringify(variants);
+  const colNames = new Set(cols.map(c => c.name));
+
+  const updates = [
+    'name = ?',
+    'price = ?',
+    'category = ?',
+    'image = ?',
+    'description = ?',
+    'variants = ?'
+  ];
+  const params = [name, price, category, image, description, variantsJson];
+
+  if (colNames.has('title')) {
+    updates.push('title = ?');
+    params.push(name);
+  }
+  if (colNames.has('title_en')) {
+    updates.push('title_en = ?');
+    params.push(name);
+  }
+
+  params.push(id);
+  await db.prepare(
+    `UPDATE products SET ${updates.join(', ')} WHERE id = ?`
+  ).bind(...params).run();
+
+  return new Response(JSON.stringify({
+    success: true,
+    id,
+    name,
+    price,
+    category,
+    image,
+    description,
+    variants
+  }), {
+    headers: { 'Content-Type': 'application/json' }
+  });
 }
 
 export async function onRequestGet(context) {
@@ -120,7 +183,10 @@ export async function onRequestGet(context) {
     }));
 
     return new Response(JSON.stringify(list), {
-      headers: { 'Content-Type': 'application/json' }
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store'
+      }
     });
   } catch (e) {
     return new Response(JSON.stringify({ error: e.message }), {
@@ -135,8 +201,15 @@ export async function onRequestPost(context) {
   try {
     const cols = await ensureTable(env.DB);
     const body = await request.json();
+    const id = extractId(request, body);
+
+    // 若携带 id，直接执行更新，兼容所有编辑场景
+    if (id) {
+      return await performUpdate(env.DB, cols, id, body);
+    }
+
     const name = String(body.name || body.title || '').trim();
-    const category = String(body.category || '').trim();
+    const category = String(body.category ?? '').trim();
     const variants = parseVariants(body.variants);
     const price = String(
       body.price || (variants[0] && variants[0].price) || ''
@@ -202,62 +275,14 @@ export async function onRequestPut(context) {
   try {
     const cols = await ensureTable(env.DB);
     const body = await request.json();
-    const id = body.id || extractId(request);
+    const id = extractId(request, body);
     if (!id) {
       return new Response(JSON.stringify({ error: '缺少商品 ID' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' }
       });
     }
-
-    const name = String(body.name || body.title || '').trim();
-    const category = String(body.category || '').trim();
-    const variants = parseVariants(body.variants);
-    const price = String(
-      body.price || (variants[0] && variants[0].price) || ''
-    ).trim();
-    const image = String(body.image || '').trim();
-    const description = String(body.description || body.desc || '').trim();
-
-    if (!name) {
-      return new Response(JSON.stringify({ error: '请填写商品名称' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-
-    const variantsJson = JSON.stringify(variants);
-    const colNames = new Set(cols.map(c => c.name));
-
-    const updates = ['name = ?', 'price = ?', 'category = ?', 'image = ?', 'description = ?', 'variants = ?'];
-    const params = [name, price, category, image, description, variantsJson];
-
-    if (colNames.has('title')) {
-      updates.push('title = ?');
-      params.push(name);
-    }
-    if (colNames.has('title_en')) {
-      updates.push('title_en = ?');
-      params.push(name);
-    }
-
-    params.push(id);
-    await env.DB.prepare(
-      `UPDATE products SET ${updates.join(', ')} WHERE id = ?`
-    ).bind(...params).run();
-
-    return new Response(JSON.stringify({
-      success: true,
-      id,
-      name,
-      price,
-      category,
-      image,
-      description,
-      variants
-    }), {
-      headers: { 'Content-Type': 'application/json' }
-    });
+    return await performUpdate(env.DB, cols, id, body);
   } catch (e) {
     return new Response(JSON.stringify({ error: e.message }), {
       status: 500,
