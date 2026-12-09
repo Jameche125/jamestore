@@ -194,12 +194,19 @@ function getLang() {
   return I18N[getLangCode()] || I18N.en;
 }
 
+
 function getLocalizedCategory(rawCat) {
   const cat = String(rawCat || '').trim();
   if (!cat) return '';
-  const t = getLang();
-  return (t.cats && t.cats[cat]) || cat;
+
+  const dictionary = getLang().cats || {};
+  const matchedKey = Object.keys(dictionary).find(
+    key => key.toLowerCase() === cat.toLowerCase()
+  )
+
+  return matchedKey ? dictionary[matchedKey] : cat;
 }
+
 
 function getLocalizedProduct(p) {
   const code = getLangCode();
