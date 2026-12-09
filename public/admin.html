@@ -29,6 +29,10 @@
     .variant-row input { margin-bottom: 0; }
     .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .tag { background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+    .cat-tag { background: #ecfdf5; color: #065f46; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .preset-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; margin-bottom: 12px; }
+    .preset-btn { background: #f3f4f6; color: #374151; padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid #d1d5db; }
+    .preset-btn:hover { background: #e5e7eb; }
     .thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid #e5e7eb; flex-shrink: 0; }
   </style>
 </head>
@@ -61,6 +65,17 @@
 
       <label for="prodName">商品名称 *</label>
       <input id="prodName" type="text" placeholder="例如：Spotify Premium" />
+
+      <label for="prodCategory">产品分类</label>
+      <input id="prodCategory" type="text" list="categorySuggestions" placeholder="输入或选择分类，如：Music、Streaming、Software" />
+      <datalist id="categorySuggestions"></datalist>
+      <div class="preset-cats" id="presetCategories">
+        <button type="button" class="preset-btn" data-cat="Streaming">Streaming</button>
+        <button type="button" class="preset-btn" data-cat="Music">Music</button>
+        <button type="button" class="preset-btn" data-cat="Software">Software</button>
+        <button type="button" class="preset-btn" data-cat="Gaming">Gaming</button>
+        <button type="button" class="preset-btn" data-cat="Other">Other</button>
+      </div>
 
       <label for="prodPrice">默认展示价格（未填规格价时使用，如 €19.90）</label>
       <input id="prodPrice" type="text" placeholder="例如：€19.90" />
@@ -136,6 +151,16 @@ async function handleLogin() {
   } catch (err) {
     alert('登录请求失败：' + err.message);
   }
+}
+
+function refreshCategoryDatalist(items) {
+  const set = new Set(['Streaming', 'Music', 'Software', 'Gaming', 'Other']);
+  (items || []).forEach(p => {
+    const c = String(p.category || '').trim();
+    if (c) set.add(c);
+  });
+  const dl = document.getElementById('categorySuggestions');
+  dl.innerHTML = Array.from(set).map(c => `<option value="${escapeAttr(c)}"></option>`).join('');
 }
 
 function updateImagePreview(src) {
@@ -228,6 +253,7 @@ async function loadProducts() {
     const data = await res.json();
     const items = Array.isArray(data) ? data : (data.products || []);
     currentProducts = items;
+    refreshCategoryDatalist(items);
 
     if (!items.length) {
       listEl.innerHTML = '<p>暂无商品，请在上方添加。</p>';
@@ -243,6 +269,7 @@ async function loadProducts() {
         ? `<img class="thumb" src="${escapeAttr(p.image)}" alt="${escapeAttr(p.name || '')}" />`
         : '';
       const priceText = p.price || (vars[0] && vars[0].price) || '';
+      const catHtml = p.category ? `<span class="cat-tag">${escapeHtml(p.category)}</span>` : '';
 
       return `
         <div class="card">
@@ -250,8 +277,11 @@ async function loadProducts() {
             <div style="display:flex;gap:12px;align-items:flex-start;flex:1;">
               ${imgHtml}
               <div>
-                <strong>${escapeHtml(p.name || p.title || '未命名商品')}</strong>
-                ${priceText ? ` — <span style="font-weight:600;">${escapeHtml(priceText)}</span>` : ''}
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong>${escapeHtml(p.name || p.title || '未命名商品')}</strong>
+                  ${catHtml}
+                </div>
+                ${priceText ? `<div style="font-size:14px;font-weight:600;margin-top:4px;">${escapeHtml(priceText)}</div>` : ''}
                 <div style="font-size:13px;color:#6b7280;margin-top:4px;">${escapeHtml(p.description || p.desc || '')}</div>
                 ${varHtml}
               </div>
@@ -275,6 +305,7 @@ window.editProduct = function(id) {
   document.getElementById('formTitle').textContent = '编辑商品 #' + p.id;
   document.getElementById('prodId').value = p.id;
   document.getElementById('prodName').value = p.name || p.title || '';
+  document.getElementById('prodCategory').value = p.category || '';
   document.getElementById('prodPrice').value = p.price || '';
   document.getElementById('prodImage').value = p.image || '';
   document.getElementById('prodDesc').value = p.description || p.desc || '';
@@ -287,6 +318,7 @@ function resetProductForm() {
   document.getElementById('formTitle').textContent = '添加新商品';
   document.getElementById('prodId').value = '';
   document.getElementById('prodName').value = '';
+  document.getElementById('prodCategory').value = '';
   document.getElementById('prodPrice').value = '';
   document.getElementById('prodImage').value = '';
   document.getElementById('prodFile').value = '';
@@ -301,6 +333,7 @@ async function saveProduct() {
   const variants = getVariantsFromForm();
   const payload = {
     name: document.getElementById('prodName').value.trim(),
+    category: document.getElementById('prodCategory').value.trim(),
     price: document.getElementById('prodPrice').value.trim(),
     image: document.getElementById('prodImage').value.trim(),
     description: document.getElementById('prodDesc').value.trim(),
@@ -418,6 +451,12 @@ function escapeHtml(str) {
 function escapeAttr(str) {
   return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
+
+document.querySelectorAll('#presetCategories .preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('prodCategory').value = btn.dataset.cat || '';
+  });
+});
 
 document.getElementById('loginBtn').addEventListener('click', handleLogin);
 document.getElementById('adminPwdInput').addEventListener('keydown', e => {
