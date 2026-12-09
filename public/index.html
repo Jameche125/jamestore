@@ -12,11 +12,15 @@
     .header-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
     .lang-select { padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; background: #fff; }
-    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px 80px; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 80px; }
+    .category-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .cat-pill { border: 1px solid #d1d5db; background: #fff; color: #111827; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .cat-pill.active { background: #111827; color: #fff; border-color: #111827; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
     .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
     .card-img { width: 100%; height: 180px; object-fit: cover; background: #f3f4f6; display: block; }
     .card-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-cat { align-self: flex-start; font-size: 11px; font-weight: 700; color: #065f46; background: #ecfdf5; padding: 3px 8px; border-radius: 999px; }
     .card-title { font-size: 16px; font-weight: 700; margin: 0; }
     .card-price { font-size: 17px; font-weight: 800; color: #0f766e; }
     .card-desc { font-size: 13px; color: #6b7280; line-height: 1.45; margin: 0; }
@@ -29,7 +33,7 @@
     .btn-tg { background: #0284c7; }
     .float-bar { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 30; }
     .float-btn { text-decoration: none; color: #fff; padding: 11px 15px; border-radius: 999px; font-size: 13px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,0.16); }
-    .empty { text-align: center; padding: 48px 16px; color: #6b7280; background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; }
+    .empty { text-align: center; padding: 48px 16px; color: #6b7280; background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; grid-column: 1 / -1; }
   </style>
 </head>
 <body>
@@ -50,6 +54,7 @@
   </header>
 
   <main class="container">
+    <div id="categoryBar" class="category-bar"></div>
     <div id="productGrid" class="grid">
       <div class="empty">Loading products...</div>
     </div>
@@ -68,6 +73,7 @@ const I18N = {
   en: {
     dir: 'ltr',
     banner: '24/7 Support Available · Instant chat on WhatsApp & Telegram',
+    allCats: 'All',
     empty: 'No products available yet.',
     error: 'Failed to load products.',
     wa: 'WhatsApp',
@@ -77,6 +83,7 @@ const I18N = {
   de: {
     dir: 'ltr',
     banner: '24/7 Support verfügbar · Direktchat per WhatsApp & Telegram',
+    allCats: 'Alle',
     empty: 'Noch keine Produkte verfügbar.',
     error: 'Produkte konnten nicht geladen werden.',
     wa: 'WhatsApp',
@@ -86,6 +93,7 @@ const I18N = {
   fr: {
     dir: 'ltr',
     banner: 'Support 24/7 disponible · Chat direct sur WhatsApp & Telegram',
+    allCats: 'Tout',
     empty: 'Aucun produit disponible pour le moment.',
     error: 'Impossible de charger les produits.',
     wa: 'WhatsApp',
@@ -95,6 +103,7 @@ const I18N = {
   es: {
     dir: 'ltr',
     banner: 'Soporte 24/7 disponible · Chat directo por WhatsApp y Telegram',
+    allCats: 'Todo',
     empty: 'No hay productos disponibles todavía.',
     error: 'No se pudieron cargar los productos.',
     wa: 'WhatsApp',
@@ -104,6 +113,7 @@ const I18N = {
   it: {
     dir: 'ltr',
     banner: 'Supporto 24/7 disponibile · Chat diretta su WhatsApp e Telegram',
+    allCats: 'Tutti',
     empty: 'Nessun prodotto disponibile al momento.',
     error: 'Impossibile caricare i prodotti.',
     wa: 'WhatsApp',
@@ -113,6 +123,7 @@ const I18N = {
   he: {
     dir: 'rtl',
     banner: 'תמיכה 24/7 זמינה · צ׳אט מיידי ב-WhatsApp וב-Telegram',
+    allCats: 'הכל',
     empty: 'אין מוצרים זמינים כרגע.',
     error: 'טעינת המוצרים נכשלה.',
     wa: 'WhatsApp',
@@ -122,6 +133,7 @@ const I18N = {
 };
 
 let productsData = [];
+let selectedCategory = 'ALL';
 let selectedVariantIndex = {};
 
 function getLang() {
@@ -144,6 +156,43 @@ function buildContactLinks(product, variant) {
   return { waHref, tgHref };
 }
 
+function getCategories() {
+  const set = new Set();
+  (productsData || []).forEach(p => {
+    const cat = String(p.category || '').trim();
+    if (cat) set.add(cat);
+  });
+  return Array.from(set);
+}
+
+function renderCategories() {
+  const bar = document.getElementById('categoryBar');
+  const t = getLang();
+  const cats = getCategories();
+
+  if (!cats.length) {
+    bar.innerHTML = '';
+    return;
+  }
+
+  if (selectedCategory !== 'ALL' && !cats.includes(selectedCategory)) {
+    selectedCategory = 'ALL';
+  }
+
+  const allBtn = `<button type="button" class="cat-pill ${selectedCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL')">${escapeHtml(t.allCats)}</button>`;
+  const catBtns = cats.map(c => `
+    <button type="button" class="cat-pill ${selectedCategory === c ? 'active' : ''}" onclick="selectCategory('${escapeAttr(c)}')">${escapeHtml(c)}</button>
+  `).join('');
+
+  bar.innerHTML = allBtn + catBtns;
+}
+
+window.selectCategory = function(cat) {
+  selectedCategory = cat;
+  renderCategories();
+  renderProducts();
+};
+
 function applyLanguage() {
   const langCode = document.getElementById('langSelect').value;
   const t = I18N[langCode] || I18N.en;
@@ -152,6 +201,7 @@ function applyLanguage() {
   document.getElementById('topBanner').textContent = t.banner;
   document.getElementById('floatWa').textContent = t.wa;
   document.getElementById('floatTg').textContent = t.tg;
+  renderCategories();
   renderProducts();
 }
 
@@ -159,12 +209,16 @@ function renderProducts() {
   const grid = document.getElementById('productGrid');
   const t = getLang();
 
-  if (!Array.isArray(productsData) || !productsData.length) {
+  const filtered = selectedCategory === 'ALL'
+    ? (productsData || [])
+    : (productsData || []).filter(p => String(p.category || '').trim() === selectedCategory);
+
+  if (!filtered.length) {
     grid.innerHTML = `<div class="empty">${escapeHtml(t.empty)}</div>`;
     return;
   }
 
-  grid.innerHTML = productsData.map((p, idx) => {
+  grid.innerHTML = filtered.map((p, idx) => {
     const key = String(p.id ?? idx);
     const variants = Array.isArray(p.variants) ? p.variants : [];
     const activeIdx = selectedVariantIndex[key] ?? 0;
@@ -186,6 +240,7 @@ function renderProducts() {
       <article class="card">
         <img class="card-img" src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.name || p.title || '')}" />
         <div class="card-body">
+          ${p.category ? `<span class="card-cat">${escapeHtml(p.category)}</span>` : ''}
           <h2 class="card-title">${escapeHtml(p.name || p.title || 'Product')}</h2>
           ${displayPrice ? `<div class="card-price">${escapeHtml(displayPrice)}</div>` : ''}
           ${p.description ? `<p class="card-desc">${escapeHtml(p.description)}</p>` : ''}
@@ -213,6 +268,7 @@ async function loadProducts() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     productsData = Array.isArray(data) ? data : (data.products || []);
+    renderCategories();
     renderProducts();
   } catch (_) {
     grid.innerHTML = `<div class="empty">${escapeHtml(t.error)}</div>`;
