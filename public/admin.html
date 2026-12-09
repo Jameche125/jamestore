@@ -128,15 +128,47 @@ details.i18n-box summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 <div id="reviewList">加载中...</div>
 </div>
 </div>
-<!-- 独立的登录核心脚本，确保永不被业务代码报错阻断 -->
 <script>
 const AUTH_KEY = 'jamestore_admin_logged_in';
+const LANGS = ['de', 'fr', 'es', 'it', 'he'];
+let currentProducts = [];
+function escapeHtml(str) {
+return String(str ?? '').replace(/[&<>"']/g, function(s) {
+return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[s];
+});
+}
+function escapeAttr(str) {
+return String(str ?? '').replace(/'/g, "\'").replace(/"/g, '"');
+}
+function safeParseJson(text) {
+try {
+return JSON.parse(text);
+} catch (_) {
+return null;
+}
+}
+function parseListField(raw, fallback = []) {
+if (Array.isArray(raw)) return raw;
+if (typeof raw === 'string' && raw.trim()) {
+const parsed = safeParseJson(raw);
+if (Array.isArray(parsed)) return parsed;
+}
+return fallback;
+}
+function parseObjectField(raw, fallback = {}) {
+if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw;
+if (typeof raw === 'string' && raw.trim()) {
+const parsed = safeParseJson(raw);
+if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+}
+return fallback;
+}
 function showPanel(loggedIn) {
 document.getElementById('loginPanel').classList.toggle('hidden', loggedIn);
 document.getElementById('adminPanel').classList.toggle('hidden', !loggedIn);
 if (loggedIn) {
-if (typeof loadProducts === 'function') loadProducts();
-if (typeof loadReviews === 'function') loadReviews();
+loadProducts();
+loadReviews();
 }
 }
 async function handleLogin() {
@@ -158,8 +190,7 @@ headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({ password })
 });
 const raw = await res.text();
-let data = {};
-try { data = JSON.parse(raw); } catch (_) {}
+const data = safeParseJson(raw) || {};
 if (res.ok && data.success) {
 localStorage.setItem(AUTH_KEY, '1');
 showPanel(true);
@@ -178,19 +209,6 @@ btn.textContent = '登录后台';
 function handleLogout() {
 localStorage.removeItem(AUTH_KEY);
 showPanel(false);
-}
-</script>
-<!-- 商品与评价业务脚本 -->
-<script>
-const LANGS = ['de', 'fr', 'es', 'it', 'he'];
-let currentProducts = [];
-function escapeHtml(str) {
-return String(str).replace(/[&<>"']/g, function(s) {
-return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[s];
-});
-}
-function escapeAttr(str) {
-return String(str).replace(/'/g, "\'").replace(/"/g, '"');
 }
 function refreshCategoryDatalist(items) {
 const set = new Set(['Streaming', 'Music', 'Software', 'Gaming', 'Other']);
@@ -286,25 +304,48 @@ if (n || d) obj[code] = { name: n, description: d };
 return obj;
 }
 function setI18nToForm(i18n) {
-const data = (i18n && typeof i18n === 'object') ? i18n : {};
+const data = parseObjectField(i18n, {});
 LANGS.forEach(code => {
 document.getElementById('i18n_name_' + code).value = (data[code] && data[code].name) || '';
 document.getElementById('i18n_desc_' + code).value = (data[code] && data[code].description) || '';
 });
 }
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+const controller = new AbortController();
+const timer = setTimeout(() => controller.abort(), timeoutMs);
+try {
+return await fetch(url, { ...options, signal: controller.signal });
+} finally {
+clearTimeout(timer);
+}
+}
 async function loadProducts() {
 const listEl = document.getElementById('productList');
+if (!listEl) return;
+listEl.innerHTML = '<p style="color:#6b7280;">正在读取商品...</p>';
 try {
-const res = await fetch('/api/products?t=' + Date.now(), { cache: 'no-store' });
-const data = await res.json();
-const items = Array.isArray(data) ? data : (data.products || []);
-currentProducts = items;
-refreshCategoryDatalist(items);
-if (!items.length) {
+const res = await fetchWithTimeout('/api/products?t=' + Date.now(), { cache: 'no-store' });
+const rawText = await res.text();
+const data = safeParseJson(rawText);
+if (!res.ok) {
+const errMsg = (data && data.error) || ('HTTP ' + res.status);
+listEl.innerHTML = '<p style="color:#dc2626;">读取商品失败：' + escapeHtml(errMsg) + '</p>';
+return;
+}
+const items = Array.isArray(data)
+? data
+: (data && Array.isArray(data.products) ? data.products : []);
+currentProducts = items.map(item => ({
+...item,
+variants: parseListField(item.variants, []),
+i18n: parseObjectField(item.i18n, {})
+}));
+refreshCategoryDatalist(currentProducts);
+if (!currentProducts.length) {
 listEl.innerHTML = '<p>暂无商品，请在上方添加。</p>';
 return;
 }
-listEl.innerHTML = items.map(p => {
+listEl.innerHTML = currentProducts.map(p => {
 const vars = Array.isArray(p.variants) ? p.variants : [];
 const varHtml = vars.length
 ? ⁠<div class="tag-list">${vars.map(v => ⁠<span class="tag">{escapeHtml(v.name \vert{}\vert{} '规格')}：{escapeHtml(v.price || '-')}</span>⁠).join('')}</div>⁠
@@ -317,7 +358,8 @@ const catHtml = p.category ? ⁠<span class="cat-tag">${escapeHtml(p.category)}<
 return ⁠<div class="card"> <div class="row"> <div style="display:flex;gap:12px;align-items:center;flex:1;"> ${imgHtml} <div> <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"> <strong>${escapeHtml(p.name || p.title || '未命名商品')}</strong> ${catHtml} </div> ${priceText ?⁠<div style="font-size:14px;font-weight:600;margin-top:4px;">${escapeHtml(priceText)}</div>⁠: ''} ${varHtml} </div> </div> <div> <button type="button" class="btn-sm btn-sec" onclick="editProduct('${escapeAttr(String(p.id))}')">编辑</button> <button type="button" class="btn-sm btn-danger" onclick="deleteProduct('${escapeAttr(String(p.id))}')">删除</button> </div> </div> </div>⁠;
 }).join('');
 } catch (err) {
-listEl.innerHTML = '<p style="color:#dc2626;">读取商品失败：' + escapeHtml(err.message) + '</p>';
+const msg = err && err.name === 'AbortError' ? '请求超时，请稍后重试' : (err ? err.message : '未知错误');
+listEl.innerHTML = '<p style="color:#dc2626;">读取商品失败：' + escapeHtml(msg) + '</p>';
 }
 }
 window.editProduct = function(id) {
@@ -367,14 +409,13 @@ alert('请填写商品名称');
 return;
 }
 try {
-const res = await fetch('/api/products', {
+const res = await fetchWithTimeout('/api/products', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify(payload)
 });
 const text = await res.text();
-let data = {};
-try { data = JSON.parse(text); } catch (_) {}
+const data = safeParseJson(text) || {};
 if (!res.ok) {
 alert(data.error || ('保存失败（' + res.status + '）：' + text));
 return;
@@ -389,7 +430,7 @@ alert('保存出错：' + err.message);
 window.deleteProduct = async function(id) {
 if (!confirm('确认删除该商品吗？')) return;
 try {
-const res = await fetch('/api/products?id=' + encodeURIComponent(id), { method: 'DELETE' });
+const res = await fetchWithTimeout('/api/products?id=' + encodeURIComponent(id), { method: 'DELETE' });
 if (!res.ok) {
 alert('删除失败（' + res.status + '）');
 return;
@@ -401,10 +442,18 @@ alert('删除出错：' + err.message);
 };
 async function loadReviews() {
 const listEl = document.getElementById('reviewList');
+if (!listEl) return;
 try {
-const res = await fetch('/api/reviews');
-const data = await res.json();
-const items = Array.isArray(data) ? data : (data.reviews || []);
+const res = await fetchWithTimeout('/api/reviews?t=' + Date.now(), { cache: 'no-store' });
+const rawText = await res.text();
+const data = safeParseJson(rawText);
+if (!res.ok) {
+listEl.innerHTML = '<p style="color:#6b7280;">暂无客户评价或提问。</p>';
+return;
+}
+const items = Array.isArray(data)
+? data
+: (data && Array.isArray(data.reviews) ? data.reviews : []);
 if (!items.length) {
 listEl.innerHTML = '<p>暂无客户评价或提问。</p>';
 return;
@@ -418,10 +467,10 @@ window.replyReview = async function(id) {
 const reply = prompt('请输入回复内容：');
 if (reply === null) return;
 try {
-const res = await fetch('/api/reviews/' + encodeURIComponent(id), {
+const res = await fetchWithTimeout('/api/reviews', {
 method: 'PUT',
 headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ reply, approved: true })
+body: JSON.stringify({ id, reply, approved: true })
 });
 if (!res.ok) {
 alert('回复失败（' + res.status + '）');
@@ -435,7 +484,7 @@ alert('回复出错：' + err.message);
 window.deleteReview = async function(id) {
 if (!confirm('确认删除这条记录吗？')) return;
 try {
-const res = await fetch('/api/reviews?id=' + encodeURIComponent(id), { method: 'DELETE' });
+const res = await fetchWithTimeout('/api/reviews?id=' + encodeURIComponent(id), { method: 'DELETE' });
 if (!res.ok) {
 alert('删除失败（' + res.status + '）');
 return;
