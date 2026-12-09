@@ -249,7 +249,7 @@ function setVariantsToForm(variants) {
 async function loadProducts() {
   const listEl = document.getElementById('productList');
   try {
-    const res = await fetch('/api/products');
+    const res = await fetch('/api/products?t=' + Date.now(), { cache: 'no-store' });
     const data = await res.json();
     const items = Array.isArray(data) ? data : (data.products || []);
     currentProducts = items;
@@ -332,6 +332,7 @@ async function saveProduct() {
   const id = document.getElementById('prodId').value.trim();
   const variants = getVariantsFromForm();
   const payload = {
+    id: id || undefined,
     name: document.getElementById('prodName').value.trim(),
     category: document.getElementById('prodCategory').value.trim(),
     price: document.getElementById('prodPrice').value.trim(),
@@ -346,10 +347,9 @@ async function saveProduct() {
   }
 
   try {
-    const url = id ? ('/api/products/' + encodeURIComponent(id)) : '/api/products';
-    const method = id ? 'PUT' : 'POST';
-    const res = await fetch(url, {
-      method,
+    // 统一提交到 /api/products，后端根据 payload.id 自动判断新增或更新
+    const res = await fetch('/api/products', {
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
@@ -364,7 +364,7 @@ async function saveProduct() {
 
     alert('保存成功');
     resetProductForm();
-    loadProducts();
+    await loadProducts();
   } catch (err) {
     alert('保存出错：' + err.message);
   }
@@ -373,12 +373,12 @@ async function saveProduct() {
 window.deleteProduct = async function(id) {
   if (!confirm('确认删除该商品吗？')) return;
   try {
-    const res = await fetch('/api/products/' + encodeURIComponent(id), { method: 'DELETE' });
+    const res = await fetch('/api/products?id=' + encodeURIComponent(id), { method: 'DELETE' });
     if (!res.ok) {
       alert('删除失败（' + res.status + '）');
       return;
     }
-    loadProducts();
+    await loadProducts();
   } catch (err) {
     alert('删除出错：' + err.message);
   }
@@ -413,10 +413,10 @@ window.replyReview = async function(id) {
   const reply = prompt('请输入回复内容：');
   if (reply === null) return;
   try {
-    const res = await fetch('/api/reviews/' + encodeURIComponent(id), {
+    const res = await fetch('/api/reviews?id=' + encodeURIComponent(id), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reply, approved: true })
+      body: JSON.stringify({ id, reply, approved: true })
     });
     if (!res.ok) {
       alert('回复失败（' + res.status + '）');
@@ -431,7 +431,7 @@ window.replyReview = async function(id) {
 window.deleteReview = async function(id) {
   if (!confirm('确认删除这条记录吗？')) return;
   try {
-    const res = await fetch('/api/reviews/' + encodeURIComponent(id), { method: 'DELETE' });
+    const res = await fetch('/api/reviews?id=' + encodeURIComponent(id), { method: 'DELETE' });
     if (!res.ok) {
       alert('删除失败（' + res.status + '）');
       return;
