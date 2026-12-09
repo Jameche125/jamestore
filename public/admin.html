@@ -43,13 +43,13 @@ details.i18n-box summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 <div id="loginPanel" class="box login-box">
 <h1>jamestore 管理后台</h1>
 <label for="adminPwdInput">管理员密码</label>
-<input id="adminPwdInput" type="password" placeholder="请输入后台密码" />
-<button id="loginBtn" type="button" style="width:100%;">登录后台</button>
+<input id="adminPwdInput" type="password" placeholder="请输入后台密码" onkeydown="if(event.key==='Enter') handleLogin()" />
+<button id="loginBtn" type="button" style="width:100%;" onclick="handleLogin()">登录后台</button>
 </div>
 <div id="adminPanel" class="box hidden">
 <div class="row" style="margin-bottom:16px;">
 <h1 style="margin:0;">jamestore 商店管理后台</h1>
-<button id="logoutBtn" type="button" class="btn-sm btn-sec">退出登录</button>
+<button id="logoutBtn" type="button" class="btn-sm btn-sec" onclick="handleLogout()">退出登录</button>
 </div>
 <div class="tabs">
 <button id="tabProducts" type="button" class="btn-sm">商品管理</button>
@@ -128,20 +128,29 @@ details.i18n-box summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 <div id="reviewList">加载中...</div>
 </div>
 </div>
+<!-- 独立的登录核心脚本，确保永不被业务代码报错阻断 -->
 <script>
 const AUTH_KEY = 'jamestore_admin_logged_in';
-const LANGS = ['de', 'fr', 'es', 'it', 'he'];
-let currentProducts = [];
 function showPanel(loggedIn) {
 document.getElementById('loginPanel').classList.toggle('hidden', loggedIn);
 document.getElementById('adminPanel').classList.toggle('hidden', !loggedIn);
 if (loggedIn) {
-loadProducts();
-loadReviews();
+if (typeof loadProducts === 'function') loadProducts();
+if (typeof loadReviews === 'function') loadReviews();
 }
 }
 async function handleLogin() {
-const password = document.getElementById('adminPwdInput').value;
+const btn = document.getElementById('loginBtn');
+const pwdInput = document.getElementById('adminPwdInput');
+const password = pwdInput ? pwdInput.value : '';
+if (!password) {
+alert('请输入管理员密码');
+return;
+}
+if (btn) {
+btn.disabled = true;
+btn.textContent = '登录中...';
+}
 try {
 const res = await fetch('/api/auth', {
 method: 'POST',
@@ -159,7 +168,29 @@ alert(data.error || ('登录失败（状态码 ' + res.status + '）'));
 }
 } catch (err) {
 alert('登录请求失败：' + err.message);
+} finally {
+if (btn) {
+btn.disabled = false;
+btn.textContent = '登录后台';
 }
+}
+}
+function handleLogout() {
+localStorage.removeItem(AUTH_KEY);
+showPanel(false);
+}
+</script>
+<!-- 商品与评价业务脚本 -->
+<script>
+const LANGS = ['de', 'fr', 'es', 'it', 'he'];
+let currentProducts = [];
+function escapeHtml(str) {
+return String(str).replace(/[&<>"']/g, function(s) {
+return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[s];
+});
+}
+function escapeAttr(str) {
+return String(str).replace(/'/g, "\'").replace(/"/g, '"');
 }
 function refreshCategoryDatalist(items) {
 const set = new Set(['Streaming', 'Music', 'Software', 'Gaming', 'Other']);
@@ -168,7 +199,9 @@ const c = String(p.category || '').trim();
 if (c) set.add(c);
 });
 const dl = document.getElementById('categorySuggestions');
+if (dl) {
 dl.innerHTML = Array.from(set).map(c => ⁠<option value="${escapeAttr(c)}"></option>⁠).join('');
+}
 }
 function updateImagePreview(src) {
 const img = document.getElementById('prodImagePreview');
@@ -402,7 +435,7 @@ alert('回复出错：' + err.message);
 window.deleteReview = async function(id) {
 if (!confirm('确认删除这条记录吗？')) return;
 try {
-const res = await fetch('/api/reviews/' + encodeURIComponent(id), { method: 'DELETE' });
+const res = await fetch('/api/reviews?id=' + encodeURIComponent(id), { method: 'DELETE' });
 if (!res.ok) {
 alert('删除失败（' + res.status + '）');
 return;
@@ -412,26 +445,10 @@ loadReviews();
 alert('删除出错：' + err.message);
 }
 };
-function escapeHtml(str) {
-return String(str).replace(/[&<>"']/g, s => ({
-'&': '&', '<': '<', '>': '>', '"': '"', "'": '''
-}[s]));
-}
-function escapeAttr(str) {
-return String(str).replace(/'/g, "\'").replace(/"/g, '"');
-}
 document.querySelectorAll('#presetCategories .preset-btn').forEach(btn => {
 btn.addEventListener('click', () => {
 document.getElementById('prodCategory').value = btn.dataset.cat || '';
 });
-});
-document.getElementById('loginBtn').addEventListener('click', handleLogin);
-document.getElementById('adminPwdInput').addEventListener('keydown', e => {
-if (e.key === 'Enter') handleLogin();
-});
-document.getElementById('logoutBtn').addEventListener('click', () => {
-localStorage.removeItem(AUTH_KEY);
-showPanel(false);
 });
 document.getElementById('prodFile').addEventListener('change', handleFileSelect);
 document.getElementById('prodImage').addEventListener('input', e => updateImagePreview(e.target.value));
