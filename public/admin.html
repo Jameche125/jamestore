@@ -6,22 +6,30 @@
   <title>jamestore 管理后台</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #f5f7fa; color: #1f2937; padding: 20px; }
-    .box { max-width: 860px; margin: 24px auto; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    body { margin: 0; background: #f5f7fa; color: #1f2937; padding: 16px; }
+    .box { max-width: 880px; margin: 16px auto; background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
     .login-box { max-width: 400px; margin: 60px auto; }
     h1, h2 { margin-top: 0; font-size: 20px; }
     label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
-    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 14px; font-size: 15px; }
-    button { background: #111827; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 12px; font-size: 15px; background: #fff; }
+    button { background: #111827; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; }
     button:hover { background: #374151; }
-    .btn-sm { padding: 6px 10px; font-size: 13px; margin-right: 6px; }
+    .btn-sm { padding: 6px 10px; font-size: 13px; }
     .btn-danger { background: #dc2626; }
     .btn-danger:hover { background: #b91c1c; }
     .btn-sec { background: #4b5563; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; margin-bottom: 12px; background: #fafafa; }
+    .btn-add { background: #0f766e; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fafafa; }
     .hidden { display: none; }
     .tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+    .upload-box { border: 1px dashed #9ca3af; border-radius: 10px; padding: 12px; margin-bottom: 14px; background: #f9fafb; }
+    .img-preview { max-width: 140px; max-height: 140px; border-radius: 8px; object-fit: cover; display: block; margin-top: 8px; border: 1px solid #e5e7eb; }
+    .variant-row { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .variant-row input { margin-bottom: 0; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag { background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+    .thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid #e5e7eb; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -48,20 +56,42 @@
 
     <!-- 商品管理 -->
     <div id="productsSection">
-      <h2>添加 / 编辑商品</h2>
+      <h2 id="formTitle">添加新商品</h2>
       <input id="prodId" type="hidden" />
-      <label for="prodName">商品名称</label>
-      <input id="prodName" type="text" placeholder="例如：欧洲精选单品" />
-      <label for="prodPrice">价格（如 €29.90）</label>
-      <input id="prodPrice" type="text" placeholder="例如：€29.90" />
-      <label for="prodImage">图片链接（可选）</label>
-      <input id="prodImage" type="text" placeholder="https://..." />
-      <label for="prodDesc">商品描述</label>
-      <textarea id="prodDesc" rows="3" placeholder="填写商品说明、规格或联系方式备注"></textarea>
-      <button id="saveProdBtn" type="button">保存商品</button>
-      <button id="resetProdBtn" type="button" class="btn-sec">清空表单</button>
 
-      <h2 style="margin-top:24px;">现有商品列表</h2>
+      <label for="prodName">商品名称 *</label>
+      <input id="prodName" type="text" placeholder="例如：Spotify Premium" />
+
+      <label for="prodPrice">默认展示价格（未填规格价时使用，如 €19.90）</label>
+      <input id="prodPrice" type="text" placeholder="例如：€19.90" />
+
+      <!-- 上传图片附件 + 链接兜底 -->
+      <div class="upload-box">
+        <label for="prodFile">上传商品图片附件（支持手机相册 / 本地图片）</label>
+        <input id="prodFile" type="file" accept="image/*" style="margin-bottom:6px;" />
+        <div id="uploadStatus" style="font-size:12px;color:#6b7280;">选择图片后会自动压缩并预览，也可直接在下方粘贴图片链接：</div>
+        <input id="prodImage" type="text" placeholder="图片链接或自动生成的图片数据（https://...）" style="margin-top:8px;margin-bottom:0;" />
+        <img id="prodImagePreview" class="img-preview hidden" alt="图片预览" />
+      </div>
+
+      <!-- 产品类型 / 规格 -->
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
+          <label style="margin:0;">产品类型 / 规格（可添加多个）</label>
+          <button id="addVariantBtn" type="button" class="btn-sm btn-add">+ 添加类型/规格</button>
+        </div>
+        <div id="variantsContainer"></div>
+      </div>
+
+      <label for="prodDesc">商品描述</label>
+      <textarea id="prodDesc" rows="3" placeholder="填写商品说明、发货方式或备注"></textarea>
+
+      <div class="row" style="justify-content:flex-start;">
+        <button id="saveProdBtn" type="button">保存商品</button>
+        <button id="resetProdBtn" type="button" class="btn-sec">清空表单</button>
+      </div>
+
+      <h2 style="margin-top:26px;">现有商品列表</h2>
       <div id="productList">加载中...</div>
     </div>
 
@@ -74,6 +104,7 @@
 
 <script>
 const AUTH_KEY = 'jamestore_admin_logged_in';
+let currentProducts = [];
 
 function showPanel(loggedIn) {
   document.getElementById('loginPanel').classList.toggle('hidden', loggedIn);
@@ -85,8 +116,7 @@ function showPanel(loggedIn) {
 }
 
 async function handleLogin() {
-  const pwdEl = document.getElementById('adminPwdInput');
-  const password = pwdEl ? pwdEl.value : '';
+  const password = document.getElementById('adminPwdInput').value;
   try {
     const res = await fetch('/api/auth', {
       method: 'POST',
@@ -101,11 +131,94 @@ async function handleLogin() {
       localStorage.setItem(AUTH_KEY, '1');
       showPanel(true);
     } else {
-      alert(data.error || ('登录失败（状态码 ' + res.status + '）：' + raw));
+      alert(data.error || ('登录失败（状态码 ' + res.status + '）'));
     }
   } catch (err) {
-    alert('请求出错：' + err.message);
+    alert('登录请求失败：' + err.message);
   }
+}
+
+function updateImagePreview(src) {
+  const img = document.getElementById('prodImagePreview');
+  const trimmed = String(src || '').trim();
+  if (!trimmed) {
+    img.src = '';
+    img.classList.add('hidden');
+    return;
+  }
+  img.src = trimmed;
+  img.classList.remove('hidden');
+}
+
+function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('图片解析失败'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error('读取文件失败'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleFileSelect(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('uploadStatus');
+  statusEl.textContent = '正在处理图片...';
+  try {
+    const dataUrl = await compressImageFile(file);
+    document.getElementById('prodImage').value = dataUrl;
+    updateImagePreview(dataUrl);
+    statusEl.textContent = '图片已就绪（' + file.name + '），保存商品时将一并存入数据库。';
+  } catch (err) {
+    statusEl.textContent = '图片处理失败：' + err.message;
+    alert('图片处理失败：' + err.message);
+  }
+}
+
+function addVariantRow(name = '', price = '') {
+  const container = document.getElementById('variantsContainer');
+  const row = document.createElement('div');
+  row.className = 'variant-row';
+  row.innerHTML = `
+    <input type="text" class="var-name" placeholder="规格/类型名（如 1个月 / 家庭版）" value="${escapeAttr(name)}" />
+    <input type="text" class="var-price" placeholder="价格（如 €9.90）" value="${escapeAttr(price)}" />
+    <button type="button" class="btn-sm btn-danger remove-var-btn">删</button>
+  `;
+  row.querySelector('.remove-var-btn').addEventListener('click', () => {
+    row.remove();
+    if (!container.children.length) addVariantRow();
+  });
+  container.appendChild(row);
+}
+
+function getVariantsFromForm() {
+  const rows = Array.from(document.querySelectorAll('#variantsContainer .variant-row'));
+  return rows
+    .map(r => ({
+      name: r.querySelector('.var-name').value.trim(),
+      price: r.querySelector('.var-price').value.trim()
+    }))
+    .filter(v => v.name || v.price);
+}
+
+function setVariantsToForm(variants) {
+  const container = document.getElementById('variantsContainer');
+  container.innerHTML = '';
+  const list = Array.isArray(variants) && variants.length ? variants : [{ name: '', price: '' }];
+  list.forEach(v => addVariantRow(v.name || '', v.price || ''));
 }
 
 async function loadProducts() {
@@ -114,61 +227,91 @@ async function loadProducts() {
     const res = await fetch('/api/products');
     const data = await res.json();
     const items = Array.isArray(data) ? data : (data.products || []);
+    currentProducts = items;
+
     if (!items.length) {
-      listEl.innerHTML = '<p>暂无商品，请先在上方添加。</p>';
+      listEl.innerHTML = '<p>暂无商品，请在上方添加。</p>';
       return;
     }
-    listEl.innerHTML = items.map(p => `
-      <div class="card">
-        <div class="row">
-          <div>
-            <strong>${escapeHtml(p.name || p.title || '未命名商品')}</strong> — ${escapeHtml(p.price || '')}
-            <div style="font-size:13px;color:#6b7280;margin-top:4px;">${escapeHtml(p.description || p.desc || '')}</div>
-          </div>
-          <div>
-            <button type="button" class="btn-sm btn-sec" onclick="editProduct('${escapeAttr(String(p.id))}')">编辑</button>
-            <button type="button" class="btn-sm btn-danger" onclick="deleteProduct('${escapeAttr(String(p.id))}')">删除</button>
+
+    listEl.innerHTML = items.map(p => {
+      const vars = Array.isArray(p.variants) ? p.variants : [];
+      const varHtml = vars.length
+        ? `<div class="tag-list">${vars.map(v => `<span class="tag">${escapeHtml(v.name || '规格')}：${escapeHtml(v.price || '-')}</span>`).join('')}</div>`
+        : '';
+      const imgHtml = p.image
+        ? `<img class="thumb" src="${escapeAttr(p.image)}" alt="${escapeAttr(p.name || '')}" />`
+        : '';
+      const priceText = p.price || (vars[0] && vars[0].price) || '';
+
+      return `
+        <div class="card">
+          <div class="row">
+            <div style="display:flex;gap:12px;align-items:flex-start;flex:1;">
+              ${imgHtml}
+              <div>
+                <strong>${escapeHtml(p.name || p.title || '未命名商品')}</strong>
+                ${priceText ? ` — <span style="font-weight:600;">${escapeHtml(priceText)}</span>` : ''}
+                <div style="font-size:13px;color:#6b7280;margin-top:4px;">${escapeHtml(p.description || p.desc || '')}</div>
+                ${varHtml}
+              </div>
+            </div>
+            <div>
+              <button type="button" class="btn-sm btn-sec" onclick="editProduct('${escapeAttr(String(p.id))}')">编辑</button>
+              <button type="button" class="btn-sm btn-danger" onclick="deleteProduct('${escapeAttr(String(p.id))}')">删除</button>
+            </div>
           </div>
         </div>
-      </div>
-    `).join('');
-    window.__JAMESTORE_PRODUCTS__ = items;
+      `;
+    }).join('');
   } catch (err) {
     listEl.innerHTML = '<p style="color:#dc2626;">读取商品失败：' + escapeHtml(err.message) + '</p>';
   }
 }
 
 window.editProduct = function(id) {
-  const items = window.__JAMESTORE_PRODUCTS__ || [];
-  const p = items.find(x => String(x.id) === String(id));
+  const p = currentProducts.find(x => String(x.id) === String(id));
   if (!p) return;
+  document.getElementById('formTitle').textContent = '编辑商品 #' + p.id;
   document.getElementById('prodId').value = p.id;
   document.getElementById('prodName').value = p.name || p.title || '';
   document.getElementById('prodPrice').value = p.price || '';
   document.getElementById('prodImage').value = p.image || '';
   document.getElementById('prodDesc').value = p.description || p.desc || '';
+  updateImagePreview(p.image || '');
+  setVariantsToForm(p.variants);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
 function resetProductForm() {
+  document.getElementById('formTitle').textContent = '添加新商品';
   document.getElementById('prodId').value = '';
   document.getElementById('prodName').value = '';
   document.getElementById('prodPrice').value = '';
   document.getElementById('prodImage').value = '';
+  document.getElementById('prodFile').value = '';
   document.getElementById('prodDesc').value = '';
+  document.getElementById('uploadStatus').textContent = '选择图片后会自动压缩并预览，也可直接在下方粘贴图片链接：';
+  updateImagePreview('');
+  setVariantsToForm([{ name: '', price: '' }]);
 }
 
 async function saveProduct() {
   const id = document.getElementById('prodId').value.trim();
+  const variants = getVariantsFromForm();
   const payload = {
     name: document.getElementById('prodName').value.trim(),
     price: document.getElementById('prodPrice').value.trim(),
     image: document.getElementById('prodImage').value.trim(),
-    description: document.getElementById('prodDesc').value.trim()
+    description: document.getElementById('prodDesc').value.trim(),
+    variants
   };
+
   if (!payload.name) {
     alert('请填写商品名称');
     return;
   }
+
   try {
     const url = id ? ('/api/products/' + encodeURIComponent(id)) : '/api/products';
     const method = id ? 'PUT' : 'POST';
@@ -177,11 +320,15 @@ async function saveProduct() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    const data = await res.json().catch(() => ({}));
+    const text = await res.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (_) {}
+
     if (!res.ok) {
-      alert(data.error || ('保存失败（' + res.status + '）'));
+      alert(data.error || ('保存失败（' + res.status + '）：' + text));
       return;
     }
+
     alert('保存成功');
     resetProductForm();
     loadProducts();
@@ -269,7 +416,7 @@ function escapeHtml(str) {
 }
 
 function escapeAttr(str) {
-  return String(str).replace(/'/g, "\\'");
+  return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
 
 document.getElementById('loginBtn').addEventListener('click', handleLogin);
@@ -280,6 +427,9 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
   localStorage.removeItem(AUTH_KEY);
   showPanel(false);
 });
+document.getElementById('prodFile').addEventListener('change', handleFileSelect);
+document.getElementById('prodImage').addEventListener('input', e => updateImagePreview(e.target.value));
+document.getElementById('addVariantBtn').addEventListener('click', () => addVariantRow());
 document.getElementById('saveProdBtn').addEventListener('click', saveProduct);
 document.getElementById('resetProdBtn').addEventListener('click', resetProductForm);
 document.getElementById('tabProducts').addEventListener('click', () => {
@@ -291,6 +441,7 @@ document.getElementById('tabReviews').addEventListener('click', () => {
   document.getElementById('reviewsSection').classList.remove('hidden');
 });
 
+setVariantsToForm([{ name: '', price: '' }]);
 showPanel(localStorage.getItem(AUTH_KEY) === '1');
 </script>
 </body>
