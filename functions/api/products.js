@@ -7,12 +7,13 @@ async function ensureTable(db) {
       image TEXT DEFAULT '',
       description TEXT DEFAULT '',
       variants TEXT DEFAULT '[]',
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      created_at TEXT DEFAULT ''
     )
   `).run();
 
   const { results: cols } = await db.prepare('PRAGMA table_info(products)').all();
-  const colNames = new Set((cols || []).map(c => c.name));
+  const colList = cols || [];
+  const colNames = new Set(colList.map(c => c.name));
 
   const columnsToAdd = [
     { name: 'name', def: "TEXT DEFAULT ''" },
@@ -20,7 +21,7 @@ async function ensureTable(db) {
     { name: 'image', def: "TEXT DEFAULT ''" },
     { name: 'description', def: "TEXT DEFAULT ''" },
     { name: 'variants', def: "TEXT DEFAULT '[]'" },
-    { name: 'created_at', def: "TEXT DEFAULT CURRENT_TIMESTAMP" }
+    { name: 'created_at', def: "TEXT DEFAULT ''" }
   ];
 
   for (const col of columnsToAdd) {
@@ -29,13 +30,54 @@ async function ensureTable(db) {
     }
   }
 
-  if (colNames.has('title')) {
+  const { results: updatedCols } = await db.prepare('PRAGMA table_info(products)').all();
+  const finalCols = updatedCols || [];
+
+  if (finalCols.some(c => c.name === 'title')) {
     await db.prepare(`
       UPDATE products
       SET name = title
       WHERE (name IS NULL OR name = '') AND title IS NOT NULL AND title != ''
     `).run();
   }
+
+  return finalCols;
+}
+
+function getFallbackValueForColumn(col, record) {
+  const colName = col.name;
+  if (colName in record && record[colName] !== undefined && record[colName] !== null) {
+    return record[colName];
+  }
+  if (colName === 'title' || colName === 'title_en' || colName === 'name') {
+    return record.name || '';
+  }
+  if (colName === 'price') {
+    return record.price || '';
+  }
+  if (colName === 'image' || colName === 'image_url') {
+    return record.image || '';
+  }
+  if (colName === 'description' || colName === 'desc' || colName === 'description_en') {
+    return record.description || '';
+  }
+  if (colName === 'variants') {
+    return record.variants || '[]';
+  }
+  if (col.dflt_value !== null && col.dflt_value !== undefined) {
+    const rawDef = String(col.dflt_value).trim();
+    if (/^'.*'$/.test(rawDef)) {
+      return rawDef.slice(1, -1);
+    }
+    if (/^-?\d+(\.\d+)?$/.test(rawDef)) {
+      return Number(rawDef);
+    }
+  }
+  const typeUpper = String(col.type || '').toUpperCase();
+  if (typeUpper.includes('INT') || typeUpper.includes('REAL') || typeUpper.includes('NUM')) {
+    return 0;
+  }
+  return '';
 }
 
 function parseVariants(raw) {
@@ -66,8 +108,8 @@ export async function onRequestGet(context) {
 
     const list = (results || []).map(row => ({
       ...row,
-      name: row.name || row.title || '',
-      description: row.description || row.desc || '',
+      name: row.name || row.title || row.title_en || '',
+      description: row.description || row.desc || row.description_en || '',
       variants: parseVariants(row.variants)
     }));
 
@@ -85,7 +127,7 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   const { request, env } = context;
   try {
-    await ensureTable(env.DB);
+    const cols = await ensureTable(env.DB);
     const body = await request.json();
     const name = String(body.name || body.title || '').trim();
     const variants = parseVariants(body.variants);
@@ -103,9 +145,28 @@ export async function onRequestPost(context) {
     }
 
     const variantsJson = JSON.stringify(variants);
+    const record = {
+      name,
+      price,
+      image,
+      description,
+      variants: variantsJson,
+      created_at: new Date().toISOString()
+    };
+
+    const insertCols = cols.filter(c => {
+      if (c.name === 'id' && String(c.type || '').toUpperCase().includes('INT')) return false;
+      const isManaged = ['name', 'price', 'image', 'description', 'variants', 'created_at', 'title', 'title_en', 'desc', 'description_en', 'image_url'].includes(c.name);
+      return isManaged || c.notnull === 1;
+    });
+
+    const colSql = insertCols.map(c => `"${c.name}"`).join(', ');
+    const placeholders = insertCols.map(() => '?').join(', ');
+    const values = insertCols.map(c => getFallbackValueForColumn(c, record));
+
     const info = await env.DB.prepare(
-      'INSERT INTO products (name, price, image, description, variants) VALUES (?, ?, ?, ?, ?)'
-    ).bind(name, price, image, description, variantsJson).run();
+      `INSERT INTO products (${colSql}) VALUES (${placeholders})`
+    ).bind(...values).run();
 
     return new Response(JSON.stringify({
       success: true,
@@ -130,7 +191,7 @@ export async function onRequestPost(context) {
 export async function onRequestPut(context) {
   const { request, env } = context;
   try {
-    await ensureTable(env.DB);
+    const cols = await ensureTable(env.DB);
     const body = await request.json();
     const id = body.id || extractId(request);
     if (!id) {
@@ -155,9 +216,26 @@ export async function onRequestPut(context) {
       });
     }
 
+    const variantsJson = JSON.stringify(variants);
+    const record = { name, price, image, description, variants: variantsJson };
+    const colNames = new Set(cols.map(c => c.name));
+
+    const updates = ['name = ?', 'price = ?', 'image = ?', 'description = ?', 'variants = ?'];
+    const params = [name, price, image, description, variantsJson];
+
+    if (colNames.has('title')) {
+      updates.push('title = ?');
+      params.push(name);
+    }
+    if (colNames.has('title_en')) {
+      updates.push('title_en = ?');
+      params.push(name);
+    }
+
+    params.push(id);
     await env.DB.prepare(
-      'UPDATE products SET name = ?, price = ?, image = ?, description = ?, variants = ? WHERE id = ?'
-    ).bind(name, price, image, description, JSON.stringify(variants), id).run();
+      `UPDATE products SET ${updates.join(', ')} WHERE id = ?`
+    ).bind(...params).run();
 
     return new Response(JSON.stringify({
       success: true,
