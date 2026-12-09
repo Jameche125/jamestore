@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jame store - 中文管理后台</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+background: #f1f5f9;
+color: #1e293b;
+padding: 16px;
+}
+.wrap { max-width: 960px; margin: 0 auto; }
+.card {
+background: #fff;
+border-radius: 14px;
+padding: 20px;
+margin-bottom: 18px;
+box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+border: 1px solid #e2e8f0;
+}
+h1 { font-size: 20px; font-weight: 800; color: #0f172a; }
+h2 { font-size: 17px; font-weight: 700; margin-bottom: 14px; color: #0f172a; }
+.topbar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 12px;
+}
+.btn {
+padding: 9px 16px;
+border-radius: 9px;
+border: none;
+font-size: 13px;
+font-weight: 600;
+cursor: pointer;
+text-decoration: none;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+}
+.btn-primary { background: #16a34a; color: #fff; }
+.btn-dark { background: #0f172a; color: #fff; }
+.btn-outline { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
+.btn-danger { background: #ef4444; color: #fff; }
+.btn-warn { background: #f59e0b; color: #fff; }
+.tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+.tab-btn {
+padding: 10px 18px;
+border-radius: 10px;
+border: 1px solid #cbd5e1;
+background: #fff;
+font-weight: 700;
+cursor: pointer;
+}
+.tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+.form-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+}
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field.full { grid-column: 1 / -1; }
+label { font-size: 13px; font-weight: 600; color: #475569; }
+input, textarea, select {
+padding: 10px 12px;
+border: 1px solid #cbd5e1;
+border-radius: 9px;
+font-size: 14px;
+font-family: inherit;
+}
+details {
+grid-column: 1 / -1;
+background: #f8fafc;
+padding: 12px;
+border-radius: 10px;
+border: 1px solid #e2e8f0;
+}
+summary { font-size: 13px; font-weight: 700; cursor: pointer; color: #0f172a; }
+.item-row {
+border: 1px solid #e2e8f0;
+border-radius: 12px;
+padding: 14px;
+margin-bottom: 12px;
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+gap: 12px;
+flex-wrap: wrap;
+}
+.badge {
+display: inline-block;
+padding: 2px 8px;
+border-radius: 999px;
+font-size: 11px;
+font-weight: 700;
+}
+.badge-on { background: #dcfce7; color: #15803d; }
+.badge-off { background: #fee2e2; color: #b91c1c; }
+.login-box { max-width: 380px; margin: 80px auto; text-align: center; }
+.tip-box {
+background: #eff6ff;
+border: 1px solid #bfdbfe;
+color: #1e3a8a;
+padding: 12px 14px;
+border-radius: 10px;
+font-size: 13px;
+line-height: 1.6;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- Login Screen -->
+<div id="loginScreen" class="card login-box">
+<h1 style="margin-bottom:8px;">Jame store 中文后台</h1>
+<p style="font-size:13px;color:#64748b;margin-bottom:16px;">请输入管理员密码登录</p>
+<input type="password" id="pwdInput" placeholder="输入后台密码（默认 jame123456）" style="width:100%;margin-bottom:12px;" />
+<button class="btn btn-dark" style="width:100%;justify-content:center;" onclick="login()">登录后台</button>
+</div>
+<!-- Admin Dashboard -->
+<div id="adminApp" style="display:none;">
+<div class="card topbar">
+<div>
+<h1>Jame store 管理后台</h1>
+<div style="font-size:12px;color:#64748b;margin-top:2px;">域名：jamestore.top | 欧洲六国语言展示站</div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<a href="/" target="_blank" class="btn btn-outline">打开前台网页 ↗</a>
+<a href="https://dash.cloudflare.com" target="_blank" class="btn btn-primary">📊 查看每日网站浏览量</a>
+<button class="btn btn-outline" onclick="logout()">退出</button>
+</div>
+</div>
+<div class="card tip-box">
+<strong>📊 如何查看每日浏览量（PV/UV）与访客国家：</strong>
+
+点击上方绿色按钮进入 Cloudflare 后台 → 左侧菜单点击 <strong>Analytics & logs → Web Analytics</strong>，选择 <strong>jamestore.top</strong>，即可免费查看每天的访问人数、页面浏览量和欧洲各国访客分布。
+</div>
+<div class="tabs">
+<button class="tab-btn active" id="tabProdBtn" onclick="switchTab('products')">📦 商品管理</button>
+<button class="tab-btn" id="tabRevBtn" onclick="switchTab('reviews')">💬 客户提问与评价管理</button>
+</div>
+<!-- Products Tab -->
+<div id="productsTab">
+<div class="card">
+<h2 id="formTitle">➕ 添加新商品</h2>
+<form id="productForm" class="form-grid">
+<input type="hidden" id="prodId" />
+<div class="field">
+<label>商品分类（如 Subscription / Software / Gift Card）</label>
+<input type="text" id="prodCat" placeholder="例如：Subscription" required />
+</div>
+<div class="field">
+<label>展示价格（可写 €19.99 或 $25.00）</label>
+<input type="text" id="prodPrice" placeholder="例如：€19.99" required />
+</div>
+<div class="field full">
+<label>商品主标题（英文 - 必填，未填其他语言时默认显示此标题）</label>
+<input type="text" id="title_en" placeholder="例如：Premium 12-Month Plan" required />
+</div>
+<div class="field full">
+<label>商品图片链接（支持粘贴图床 URL，留空则显示默认商品图）</label>
+<input type="text" id="prodImg" placeholder="https://..." />
+</div>
+<div class="field full">
+<label>商品规格套餐（可选，JSON格式，留空则无规格选项）</label>
+<input type="text" id="prodVariants" placeholder='例如：[{"name":"1个月","price":"€9.9"},{"name":"1年","price":"€59"}]' />
+</div>
+<div class="field full">
+<label>商品详细介绍（英文 - 必填）</label>
+<textarea id="desc_en" rows="3" placeholder="填写商品说明、发货时间、售后保障等..."></textarea>
+</div>
+<details>
+<summary>🌍 选填：为西语 / 意语 / 法语 / 荷语 / 希伯来语单独设置标题和介绍（点击展开）</summary>
+<div class="form-grid" style="margin-top:12px;">
+<div class="field"><label>🇪🇸 西班牙语标题</label><input type="text" id="title_es" /></div>
+<div class="field"><label>🇪🇸 西班牙语介绍</label><input type="text" id="desc_es" /></div>
+<div class="field"><label>🇮🇹 意大利语标题</label><input type="text" id="title_it" /></div>
+<div class="field"><label>🇮🇹 意大利语介绍</label><input type="text" id="desc_it" /></div>
+<div class="field"><label>🇫🇷 法语标题</label><input type="text" id="title_fr" /></div>
+<div class="field"><label>🇫🇷 法语介绍</label><input type="text" id="desc_fr" /></div>
+<div class="field"><label>🇳🇱 荷兰语标题</label><input type="text" id="title_nl" /></div>
+<div class="field"><label>🇳🇱 荷兰语介绍</label><input type="text" id="desc_nl" /></div>
+<div class="field"><label>🇮🇱 希伯来语（以色列）标题</label><input type="text" id="title_he" /></div>
+<div class="field"><label>🇮🇱 希伯来语（以色列）介绍</label><input type="text" id="desc_he" /></div>
+</div>
+</details>
+<div class="field">
+<label>排序权重（数字越小越靠前）</label>
+<input type="number" id="prodSort" value="0" />
+</div>
+<div class="field">
+<label>上架状态</label>
+<select id="prodActive">
+<option value="1">上架展示中</option>
+<option value="0">暂时下架隐藏</option>
+</select>
+</div>
+<div class="field full" style="flex-direction:row;gap:10px;margin-top:6px;">
+<button type="submit" class="btn btn-primary">💾 保存商品</button>
+<button type="button" class="btn btn-outline" onclick="resetProdForm()">清空重置</button>
+</div>
+</form>
+</div>
+<div class="card">
+<h2>📋 现有商品列表</h2>
+<div id="adminProductList">加载中...</div>
+</div>
+</div>
+<!-- Reviews & Questions Moderation Tab -->
+<div id="reviewsTab" style="display:none;">
+<div class="card">
+<h2>💬 客户提问与评价审核（默认隐藏，点击“公开显示”或回复后前台可见）</h2>
+<div id="adminReviewList">加载中...</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+let token = localStorage.getItem("jamestore_admin_token") || "";
+let cachedProducts = [];
+async function login() {
+const pwd = document.getElementById("pwdInput").value.trim();
+if (!pwd) return;
+const res = await fetch("/api/auth", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ password: pwd })
+});
+if (res.ok) {
+token = pwd;
+localStorage.setItem("jamestore_admin_token", token);
+showDashboard();
+} else {
+alert("密码错误，请重试！");
+}
+}
+function logout() {
+localStorage.removeItem("jamestore_admin_token");
+location.reload();
+}
+function showDashboard() {
+document.getElementById("loginScreen").style.display = "none";
+document.getElementById("adminApp").style.display = "block";
+loadAdminProducts();
+loadAdminReviews();
+}
+function switchTab(tab) {
+document.getElementById("productsTab").style.display = tab === "products" ? "block" : "none";
+document.getElementById("reviewsTab").style.display = tab === "reviews" ? "block" : "none";
+document.getElementById("tabProdBtn").classList.toggle("active", tab === "products");
+document.getElementById("tabRevBtn").classList.toggle("active", tab === "reviews");
+}
+async function loadAdminProducts() {
+const res = await fetch("/api/products?admin=1", {
+headers: { "Authorization": "Bearer " + token }
+});
+if (res.status === 401) { logout(); return; }
+const data = await res.json();
+cachedProducts = data.products || [];
+const el = document.getElementById("adminProductList");
+if (cachedProducts.length === 0) {
+el.innerHTML = "<p style='color:#64748b;font-size:13px;'>暂无商品，请在上方添加。</p>";
+return;
+}
+el.innerHTML = cachedProducts.map(p => ⁠<div class="item-row"> <div> <div style="font-weight:700;font-size:15px;"> ${p.title_en}  <span class="badge ${p.is_active ? 'badge-on' : 'badge-off'}">${p.is_active ? '已上架' : '已隐藏'}</span> </div> <div style="font-size:13px;color:#64748b;margin-top:4px;">分类：${p.category} | 价格：<strong>${p.price}</strong> | 排序：${p.sort_order}</div> </div> <div style="display:flex;gap:8px;"> <button class="btn btn-outline" onclick="editProduct(${p.id})">编辑</button> <button class="btn btn-danger" onclick="deleteProduct(${p.id})">删除</button> </div> </div>⁠).join("");
+}
+function editProduct(id) {
+const p = cachedProducts.find(x => x.id === id);
+if (!p) return;
+document.getElementById("formTitle").textContent = "✏️ 编辑商品 #" + id;
+document.getElementById("prodId").value = p.id;
+document.getElementById("prodCat").value = p.category || "";
+document.getElementById("prodPrice").value = p.price || "";
+document.getElementById("prodImg").value = p.image_url || "";
+document.getElementById("prodVariants").value = p.variants_json || "";
+document.getElementById("prodSort").value = p.sort_order || 0;
+document.getElementById("prodActive").value = p.is_active ? "1" : "0";
+["en","es","it","fr","nl","he"].forEach(l => {
+document.getElementById("title_" + l).value = p["title_" + l] || "";
+document.getElementById("desc_" + l).value = p["desc_" + l] || "";
+});
+window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function resetProdForm() {
+document.getElementById("formTitle").textContent = "➕ 添加新商品";
+document.getElementById("productForm").reset();
+document.getElementById("prodId").value = "";
+}
+document.getElementById("productForm").addEventListener("submit", async (e) => {
+e.preventDefault();
+const payload = {
+id: document.getElementById("prodId").value || null,
+category: document.getElementById("prodCat").value.trim(),
+price: document.getElementById("prodPrice").value.trim(),
+image_url: document.getElementById("prodImg").value.trim(),
+variants_json: document.getElementById("prodVariants").value.trim() || "[]",
+sort_order: Number(document.getElementById("prodSort").value || 0),
+is_active: document.getElementById("prodActive").value === "1"
+};
+["en","es","it","fr","nl","he"].forEach(l => {
+payload["title_" + l] = document.getElementById("title_" + l).value.trim();
+payload["desc_" + l] = document.getElementById("desc_" + l).value.trim();
+});
+const res = await fetch("/api/products", {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"Authorization": "Bearer " + token
+},
+body: JSON.stringify(payload)
+});
+if (res.ok) {
+alert("商品保存成功！");
+resetProdForm();
+loadAdminProducts();
+} else {
+alert("保存失败，请检查填写内容。");
+}
+});
+async function deleteProduct(id) {
+if (!confirm("确定要删除这个商品吗？")) return;
+await fetch("/api/products", {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"Authorization": "Bearer " + token
+},
+body: JSON.stringify({ action: "delete", id })
+});
+loadAdminProducts();
+}
+async function loadAdminReviews() {
+const res = await fetch("/api/reviews?admin=1", {
+headers: { "Authorization": "Bearer " + token }
+});
+const data = await res.json();
+const list = data.reviews || [];
+const el = document.getElementById("adminReviewList");
+if (list.length === 0) {
+el.innerHTML = "<p style='color:#64748b;font-size:13px;'>暂无客户留言或评价。</p>";
+return;
+}
+el.innerHTML = list.map(r => ⁠<div class="item-row" style="flex-direction:column;"> <div style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:8px;"> <div> <strong>${r.author_name}</strong> · <span style="color:#f59e0b;">${"★".repeat(r.rating || 5)}</span> <span style="font-size:12px;color:#64748b;">（商品：${r.product_title || "#" + r.product_id}）</span> <span class="badge ${r.is_visible ? 'badge-on' : 'badge-off'}">${r.is_visible ? '前台已公开' : '当前已隐藏'}</span> </div> <div style="display:flex;gap:6px;"> <button class="btn ${r.is_visible ? 'btn-warn' : 'btn-primary'}" onclick="toggleReview(${r.id}, ${r.is_visible ? 0 : 1})"> ${r.is_visible ? '隐藏此条' : '公开显示'} </button> <button class="btn btn-danger" onclick="deleteReview(${r.id})">删除</button> </div> </div> <div style="background:#f8fafc;padding:10px;border-radius:8px;width:100%;font-size:14px;">${r.comment}</div> <div style="display:flex;gap:8px;width:100%;"> <input type="text" id="reply_${r.id}" value="${(r.admin_reply || '').replace(/"/g, '&quot;')}" placeholder="输入你的官方回复（回复后将自动公开显示）..." style="flex:1;" /> <button class="btn btn-dark" onclick="replyReview(${r.id})">保存回复</button> </div> </div>⁠).join("");
+}
+async function replyReview(id) {
+const replyText = document.getElementById("reply_" + id).value.trim();
+await fetch("/api/reviews", {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"Authorization": "Bearer " + token
+},
+body: JSON.stringify({ action: "reply", id, admin_reply: replyText })
+});
+alert("回复已保存并公开显示！");
+loadAdminReviews();
+}
+async function toggleReview(id, is_visible) {
+await fetch("/api/reviews", {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"Authorization": "Bearer " + token
+},
+body: JSON.stringify({ action: "visibility", id, is_visible })
+});
+loadAdminReviews();
+}
+async function deleteReview(id) {
+if (!confirm("确定删除这条客户留言吗？")) return;
+await fetch("/api/reviews", {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"Authorization": "Bearer " + token
+},
+body: JSON.stringify({ action: "delete", id })
+});
+loadAdminReviews();
+}
+if (token) {
+showDashboard();
+}
+</script>
+</body>
+</html>
