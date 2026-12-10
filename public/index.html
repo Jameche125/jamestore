@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>jamestore</title>
+<title>JameStore</title>
 <style>
 * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 body { margin: 0; background: #f7f8fa; color: #111827; }
@@ -11,6 +11,13 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
 .header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 14px 20px; position: sticky; top: 0; z-index: 20; }
 .header-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
+.brand-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand { direction: ltr; white-space: nowrap; }
+.share-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; flex-shrink: 0; border: 1px solid #d1d5db; border-radius: 10px; background: #fff; color: #374151; cursor: pointer; }
+.share-btn:hover { background: #f3f4f6; }
+.share-btn:focus-visible { outline: 2px solid #0284c7; outline-offset: 2px; }
+.share-status { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); background: #111827; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; text-align: center; z-index: 60; }
+.share-status[hidden] { display: none; }
 .lang-select { padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; background: #fff; }
 .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 80px; }
 .search-row { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; padding: 0 12px; margin-bottom: 14px; }
@@ -54,7 +61,8 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
 <body>
 <div id="topBanner" class="top-banner">24/7 Support Available &middot; Instant chat on WhatsApp &amp; Telegram</div>
 <header class="header"><div class="header-inner">
-<div class="brand">jamestore</div>
+<div class="brand-group"><div class="brand">JameStore</div>
+<button id="shareSite" class="share-btn" type="button" aria-label="Share website" title="Share website"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg></button></div>
 <select id="langSelect" class="lang-select" aria-label="Language">
 <option value="en">English</option><option value="de">Deutsch</option><option value="fr">Fran&ccedil;ais</option><option value="es">Espa&ntilde;ol</option><option value="it">Italiano</option><option value="he">&#1506;&#1489;&#1512;&#1497;&#1514; (RTL)</option>
 </select></div></header>
@@ -67,16 +75,35 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
 </main>
 <div id="productModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProductModal()"><div class="modal-card" id="modalContent"></div></div>
 <div class="float-bar"><a id="floatWa" class="float-btn btn-wa" href="https://wa.me/85284129324?s=p" target="_blank" rel="noopener">WhatsApp</a><a id="floatTg" class="float-btn btn-tg" href="https://t.me/JameCN" target="_blank" rel="noopener">Telegram</a></div>
+<div id="shareStatus" class="share-status" role="status" aria-live="polite" hidden></div>
 <script>
+const SHARE_I18N = {"en": ["Share website", "Link copied!", "Copy this website link:"], "de": ["Website teilen", "Link kopiert!", "Diesen Website-Link kopieren:"], "fr": ["Partager le site", "Lien copi\u00e9 !", "Copiez ce lien :"], "es": ["Compartir sitio web", "\u00a1Enlace copiado!", "Copia este enlace:"], "it": ["Condividi sito web", "Link copiato!", "Copia questo link:"], "he": ["\u05e9\u05d9\u05ea\u05d5\u05e3 \u05d4\u05d0\u05ea\u05e8", "\u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05d4\u05d5\u05e2\u05ea\u05e7!", "\u05d4\u05e2\u05ea\u05e7 \u05d0\u05ea \u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05dc\u05d0\u05ea\u05e8:"]};
+let shareTimer;
+function shareText(){return SHARE_I18N[getLangCode()] || SHARE_I18N.en;}
+function updateShareLabel(){const button=document.getElementById('shareSite');button.setAttribute('aria-label',shareText()[0]);button.title=shareText()[0];}
+function showShareStatus(message){const status=document.getElementById('shareStatus');status.textContent=message;status.hidden=false;clearTimeout(shareTimer);shareTimer=setTimeout(()=>{status.hidden=true;},2500);}
+async function shareWebsite(){
+ const url=new URL(location.href);url.search='';url.hash='';
+ const link=url.href;
+ if(typeof navigator.share==='function'){
+  try{await navigator.share({title:'JameStore',url:link});return;}catch(error){if(error && error.name==='AbortError')return;}
+ }
+ try{if(navigator.clipboard && navigator.clipboard.writeText){await navigator.clipboard.writeText(link);showShareStatus(shareText()[1]);return;}}catch(_){}
+ const field=document.createElement('textarea');field.value=link;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);
+ let copied=false;try{copied=document.execCommand('copy');}catch(_){}finally{field.remove();document.getElementById('shareSite').focus();}
+ if(copied)showShareStatus(shareText()[1]);else window.prompt(shareText()[2],link);
+}
+document.getElementById('shareSite').addEventListener('click',shareWebsite);
+
 const WHATSAPP_NUMBER = '85284129324'; // Country code and number, digits only
 const TELEGRAM_USER = 'JameCN'; // Telegram username
 const I18N = {
- en: {dir:'ltr', banner:'24/7 Support Available \u00B7 Instant chat on WhatsApp & Telegram', allCats:'All', empty:'No products available yet.', error:'Failed to load products.', details:'Details', selectOption:'Select Plan / Option', description:'Product Details', noDescription:'No additional details.', orderNow:'Order via Chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Hi jamestore, I am interested in', cats:{Streaming:'Streaming', Music:'Music', Software:'Software', Gaming:'Gaming', Other:'Other', Social:'Social', Subscription:'Subscription'}},
- de: {dir:'ltr', banner:'24/7 Support verf\u00FCgbar \u00B7 Direktchat per WhatsApp & Telegram', allCats:'Alle', empty:'Noch keine Produkte verf\u00FCgbar.', error:'Produkte konnten nicht geladen werden.', details:'Details', selectOption:'Tarif / Option w\u00E4hlen', description:'Produktdetails', noDescription:'Keine weiteren Details.', orderNow:'Per Chat bestellen', wa:'WhatsApp', tg:'Telegram', askPrefix:'Hallo jamestore, ich interessiere mich f\u00FCr', cats:{Streaming:'Streaming', Music:'Musik', Software:'Software', Gaming:'Gaming', Other:'Sonstiges', Social:'Soziale Medien', Subscription:'Abonnements'}},
- fr: {dir:'ltr', banner:'Support 24/7 disponible \u00B7 Chat direct sur WhatsApp & Telegram', allCats:'Tout', empty:'Aucun produit disponible pour le moment.', error:'Impossible de charger les produits.', details:'D\u00E9tails', selectOption:'Choisir une offre', description:'D\u00E9tails du produit', noDescription:'Aucun d\u00E9tail suppl\u00E9mentaire.', orderNow:'Commander par chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Bonjour jamestore, je suis int\u00E9ress\u00E9 par', cats:{Streaming:'Diffusion en continu', Music:'Musique', Software:'Logiciels', Gaming:'Jeux', Other:'Autres', Social:'R\u00E9seaux sociaux', Subscription:'Abonnements'}},
- es: {dir:'ltr', banner:'Soporte 24/7 disponible \u00B7 Chat directo por WhatsApp y Telegram', allCats:'Todo', empty:'No hay productos disponibles todav\u00EDa.', error:'No se pudieron cargar los productos.', details:'Detalles', selectOption:'Elegir plan / opci\u00F3n', description:'Detalles del producto', noDescription:'Sin detalles adicionales.', orderNow:'Pedir por chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Hola jamestore, me interesa', cats:{Streaming:'Transmisi\u00F3n en l\u00EDnea', Music:'M\u00FAsica', Software:'Programas', Gaming:'Juegos', Other:'Otros', Social:'Redes sociales', Subscription:'Suscripciones'}},
- it: {dir:'ltr', banner:'Supporto 24/7 disponibile \u00B7 Chat diretta su WhatsApp e Telegram', allCats:'Tutti', empty:'Nessun prodotto disponibile al momento.', error:'Impossibile caricare i prodotti.', details:'Dettagli', selectOption:'Scegli piano / opzione', description:'Dettagli prodotto', noDescription:'Nessun dettaglio aggiuntivo.', orderNow:'Ordina in chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Ciao jamestore, sono interessato a', cats:{Streaming:'Streaming', Music:'Musica', Software:'Programmi', Gaming:'Giochi', Other:'Altro', Social:'Social media', Subscription:'Abbonamenti'}},
- he: {dir:'rtl', banner:'\u05EA\u05DE\u05D9\u05DB\u05D4 24/7 \u05D6\u05DE\u05D9\u05E0\u05D4 \u00B7 \u05E6\u05F3\u05D0\u05D8 \u05DE\u05D9\u05D9\u05D3\u05D9 \u05D1-WhatsApp \u05D5\u05D1-Telegram', allCats:'\u05D4\u05DB\u05DC', empty:'\u05D0\u05D9\u05DF \u05DE\u05D5\u05E6\u05E8\u05D9\u05DD \u05D6\u05DE\u05D9\u05E0\u05D9\u05DD \u05DB\u05E8\u05D2\u05E2.', error:'\u05D8\u05E2\u05D9\u05E0\u05EA \u05D4\u05DE\u05D5\u05E6\u05E8\u05D9\u05DD \u05E0\u05DB\u05E9\u05DC\u05D4.', details:'\u05E4\u05E8\u05D8\u05D9\u05DD', selectOption:'\u05D1\u05D7\u05E8 \u05D7\u05D1\u05D9\u05DC\u05D4 / \u05D0\u05E4\u05E9\u05E8\u05D5\u05EA', description:'\u05E4\u05E8\u05D8\u05D9 \u05D4\u05DE\u05D5\u05E6\u05E8', noDescription:'\u05D0\u05D9\u05DF \u05E4\u05E8\u05D8\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D9\u05DD.', orderNow:'\u05D4\u05D6\u05DE\u05E0\u05D4 \u05D1\u05E6\u05F3\u05D0\u05D8', wa:'WhatsApp', tg:'Telegram', askPrefix:'\u05E9\u05DC\u05D5\u05DD jamestore, \u05D0\u05E0\u05D9 \u05DE\u05EA\u05E2\u05E0\u05D9\u05D9\u05DF \u05D1', cats:{Streaming:'\u05E1\u05D8\u05E8\u05D9\u05DE\u05D9\u05E0\u05D2', Music:'\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4', Software:'\u05EA\u05D5\u05DB\u05E0\u05D5\u05EA', Gaming:'\u05D2\u05D9\u05D9\u05DE\u05D9\u05E0\u05D2', Other:'\u05D0\u05D7\u05E8', Social:'\u05E8\u05E9\u05EA\u05D5\u05EA \u05D7\u05D1\u05E8\u05EA\u05D9\u05D5\u05EA', Subscription:'\u05DE\u05D9\u05E0\u05D5\u05D9\u05D9\u05DD'}}
+ en: {dir:'ltr', banner:'24/7 Support Available \u00B7 Instant chat on WhatsApp & Telegram', allCats:'All', empty:'No products available yet.', error:'Failed to load products.', details:'Details', selectOption:'Select Plan / Option', description:'Product Details', noDescription:'No additional details.', orderNow:'Order via Chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Hi JameStore, I am interested in', cats:{Streaming:'Streaming', Music:'Music', Software:'Software', Gaming:'Gaming', Other:'Other', Social:'Social', Subscription:'Subscription'}},
+ de: {dir:'ltr', banner:'24/7 Support verf\u00FCgbar \u00B7 Direktchat per WhatsApp & Telegram', allCats:'Alle', empty:'Noch keine Produkte verf\u00FCgbar.', error:'Produkte konnten nicht geladen werden.', details:'Details', selectOption:'Tarif / Option w\u00E4hlen', description:'Produktdetails', noDescription:'Keine weiteren Details.', orderNow:'Per Chat bestellen', wa:'WhatsApp', tg:'Telegram', askPrefix:'Hallo JameStore, ich interessiere mich f\u00FCr', cats:{Streaming:'Streaming', Music:'Musik', Software:'Software', Gaming:'Gaming', Other:'Sonstiges', Social:'Soziale Medien', Subscription:'Abonnements'}},
+ fr: {dir:'ltr', banner:'Support 24/7 disponible \u00B7 Chat direct sur WhatsApp & Telegram', allCats:'Tout', empty:'Aucun produit disponible pour le moment.', error:'Impossible de charger les produits.', details:'D\u00E9tails', selectOption:'Choisir une offre', description:'D\u00E9tails du produit', noDescription:'Aucun d\u00E9tail suppl\u00E9mentaire.', orderNow:'Commander par chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Bonjour JameStore, je suis int\u00E9ress\u00E9 par', cats:{Streaming:'Diffusion en continu', Music:'Musique', Software:'Logiciels', Gaming:'Jeux', Other:'Autres', Social:'R\u00E9seaux sociaux', Subscription:'Abonnements'}},
+ es: {dir:'ltr', banner:'Soporte 24/7 disponible \u00B7 Chat directo por WhatsApp y Telegram', allCats:'Todo', empty:'No hay productos disponibles todav\u00EDa.', error:'No se pudieron cargar los productos.', details:'Detalles', selectOption:'Elegir plan / opci\u00F3n', description:'Detalles del producto', noDescription:'Sin detalles adicionales.', orderNow:'Pedir por chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Hola JameStore, me interesa', cats:{Streaming:'Transmisi\u00F3n en l\u00EDnea', Music:'M\u00FAsica', Software:'Programas', Gaming:'Juegos', Other:'Otros', Social:'Redes sociales', Subscription:'Suscripciones'}},
+ it: {dir:'ltr', banner:'Supporto 24/7 disponibile \u00B7 Chat diretta su WhatsApp e Telegram', allCats:'Tutti', empty:'Nessun prodotto disponibile al momento.', error:'Impossibile caricare i prodotti.', details:'Dettagli', selectOption:'Scegli piano / opzione', description:'Dettagli prodotto', noDescription:'Nessun dettaglio aggiuntivo.', orderNow:'Ordina in chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Ciao JameStore, sono interessato a', cats:{Streaming:'Streaming', Music:'Musica', Software:'Programmi', Gaming:'Giochi', Other:'Altro', Social:'Social media', Subscription:'Abbonamenti'}},
+ he: {dir:'rtl', banner:'\u05EA\u05DE\u05D9\u05DB\u05D4 24/7 \u05D6\u05DE\u05D9\u05E0\u05D4 \u00B7 \u05E6\u05F3\u05D0\u05D8 \u05DE\u05D9\u05D9\u05D3\u05D9 \u05D1-WhatsApp \u05D5\u05D1-Telegram', allCats:'\u05D4\u05DB\u05DC', empty:'\u05D0\u05D9\u05DF \u05DE\u05D5\u05E6\u05E8\u05D9\u05DD \u05D6\u05DE\u05D9\u05E0\u05D9\u05DD \u05DB\u05E8\u05D2\u05E2.', error:'\u05D8\u05E2\u05D9\u05E0\u05EA \u05D4\u05DE\u05D5\u05E6\u05E8\u05D9\u05DD \u05E0\u05DB\u05E9\u05DC\u05D4.', details:'\u05E4\u05E8\u05D8\u05D9\u05DD', selectOption:'\u05D1\u05D7\u05E8 \u05D7\u05D1\u05D9\u05DC\u05D4 / \u05D0\u05E4\u05E9\u05E8\u05D5\u05EA', description:'\u05E4\u05E8\u05D8\u05D9 \u05D4\u05DE\u05D5\u05E6\u05E8', noDescription:'\u05D0\u05D9\u05DF \u05E4\u05E8\u05D8\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D9\u05DD.', orderNow:'\u05D4\u05D6\u05DE\u05E0\u05D4 \u05D1\u05E6\u05F3\u05D0\u05D8', wa:'WhatsApp', tg:'Telegram', askPrefix:'\u05E9\u05DC\u05D5\u05DD JameStore, \u05D0\u05E0\u05D9 \u05DE\u05EA\u05E2\u05E0\u05D9\u05D9\u05DF \u05D1', cats:{Streaming:'\u05E1\u05D8\u05E8\u05D9\u05DE\u05D9\u05E0\u05D2', Music:'\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4', Software:'\u05EA\u05D5\u05DB\u05E0\u05D5\u05EA', Gaming:'\u05D2\u05D9\u05D9\u05DE\u05D9\u05E0\u05D2', Other:'\u05D0\u05D7\u05E8', Social:'\u05E8\u05E9\u05EA\u05D5\u05EA \u05D7\u05D1\u05E8\u05EA\u05D9\u05D5\u05EA', Subscription:'\u05DE\u05D9\u05E0\u05D5\u05D9\u05D9\u05DD'}}
 };
 const SEARCH_I18N = {
  en:{placeholder:'Search products...',clear:'Clear search',noResults:'No matching products found.'},
@@ -121,12 +148,12 @@ function applyLanguage(){
  const langCode=getLangCode(), t=I18N[langCode] || I18N.en, searchText=SEARCH_I18N[langCode] || SEARCH_I18N.en;
  const input=document.getElementById('productSearch'); input.placeholder=searchText.placeholder; input.setAttribute('aria-label',searchText.placeholder);
  document.getElementById('clearSearch').setAttribute('aria-label',searchText.clear);
- document.documentElement.lang=langCode; document.documentElement.dir=t.dir;
+ document.documentElement.lang=langCode; document.documentElement.dir=t.dir; updateShareLabel();
  document.getElementById('topBanner').textContent=t.banner;
  document.getElementById('floatWa').textContent=t.wa; document.getElementById('floatTg').textContent=t.tg;
  renderCategories();renderProducts();if(activeModalProductId!==null)renderProductModal(activeModalProductId);
 }
-function getProductImage(p){return p.image || 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#6b7280" font-size="18">jamestore</text></svg>');}
+function getProductImage(p){return p.image || 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#6b7280" font-size="18">JameStore</text></svg>');}
 function bindProductActions(container){
  container.querySelectorAll('[data-open-product]').forEach(node=>node.addEventListener('click',()=>openProductModal(node.dataset.openProduct)));
  container.querySelectorAll('[data-variant-index]').forEach(node=>node.addEventListener('click',()=>selectVariant(node.dataset.productKey,Number(node.dataset.variantIndex))));
