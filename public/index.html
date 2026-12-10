@@ -52,334 +52,127 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
 </style>
 </head>
 <body>
-<div id="topBanner" class="top-banner">24/7 Support Available Â· Instant chat on WhatsApp & Telegram</div>
-<header class="header">
-  <div class="header-inner">
-    <div class="brand">jamestore</div>
-    <select id="langSelect" class="lang-select" aria-label="Language">
-      <option value="en">English</option>
-      <option value="de">Deutsch</option>
-      <option value="fr">FranÃ§ais</option>
-      <option value="es">EspaÃ±ol</option>
-      <option value="it">Italiano</option>
-      <option value="he">×¢××¨××ª (RTL)</option>
-    </select>
-  </div>
-</header>
+<div id="topBanner" class="top-banner">24/7 Support Available &middot; Instant chat on WhatsApp &amp; Telegram</div>
+<header class="header"><div class="header-inner">
+<div class="brand">jamestore</div>
+<select id="langSelect" class="lang-select" aria-label="Language">
+<option value="en">English</option><option value="de">Deutsch</option><option value="fr">Fran&ccedil;ais</option><option value="es">Espa&ntilde;ol</option><option value="it">Italiano</option><option value="he">&#1506;&#1489;&#1512;&#1497;&#1514; (RTL)</option>
+</select></div></header>
 <main class="container">
-  <div class="search-row" role="search">
-    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5" stroke-linecap="round"/></svg>
-    <input id="productSearch" class="search-input" type="search" placeholder="Search products..." aria-label="Search products" autocomplete="off">
-    <button id="clearSearch" class="search-clear" type="button" aria-label="Clear search" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </div>
-  <div id="categoryBar" class="category-bar"></div>
-  <div id="productGrid" class="grid"><div class="empty">Loading products...</div></div>
+<div class="search-row" role="search">
+<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5" stroke-linecap="round"/></svg>
+<input id="productSearch" class="search-input" type="search" placeholder="Search products..." aria-label="Search products" autocomplete="off">
+<button id="clearSearch" class="search-clear" type="button" aria-label="Clear search" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div><div id="categoryBar" class="category-bar"></div><div id="productGrid" class="grid"><div class="empty">Loading products...</div></div>
 </main>
-<div id="productModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProductModal()">
-  <div class="modal-card" id="modalContent"></div>
-</div>
-<div class="float-bar">
-  <a id="floatWa" class="float-btn btn-wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
-  <a id="floatTg" class="float-btn btn-tg" href="https://t.me/" target="_blank" rel="noopener">Telegram</a>
-</div>
+<div id="productModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProductModal()"><div class="modal-card" id="modalContent"></div></div>
+<div class="float-bar"><a id="floatWa" class="float-btn btn-wa" href="https://wa.me/85284129324?s=p" target="_blank" rel="noopener">WhatsApp</a><a id="floatTg" class="float-btn btn-tg" href="https://t.me/JameCN" target="_blank" rel="noopener">Telegram</a></div>
 <script>
-const WHATSAPP_NUMBER = ''; // å¯å¡«çº¯æ°å­åºå·+å·ç 
-const TELEGRAM_USER = ''; // å¯å¡« Telegram ç¨æ·å
+const WHATSAPP_NUMBER = '85284129324'; // Country code and number, digits only
+const TELEGRAM_USER = 'JameCN'; // Telegram username
 const I18N = {
-  en: {
-    dir: 'ltr',
-    banner: '24/7 Support Available Â· Instant chat on WhatsApp & Telegram',
-    allCats: 'All', empty: 'No products available yet.', error: 'Failed to load products.',
-    details: 'Details', selectOption: 'Select Plan / Option', description: 'Product Details',
-    noDescription: 'No additional details.', orderNow: 'Order via Chat',
-    wa: 'WhatsApp', tg: 'Telegram', askPrefix: 'Hi jamestore, I am interested in',
-    cats: { Streaming: 'Streaming', Music: 'Music', Software: 'Software', Gaming: 'Gaming', Other: 'Other' , Social: 'Social', Subscription: 'Subscription' }
-  },
-  de: {
-    dir: 'ltr',
-    banner: '24/7 Support verfÃ¼gbar Â· Direktchat per WhatsApp & Telegram',
-    allCats: 'Alle', empty: 'Noch keine Produkte verfÃ¼gbar.', error: 'Produkte konnten nicht geladen werden.',
-    details: 'Details', selectOption: 'Tarif / Option wÃ¤hlen', description: 'Produktdetails',
-    noDescription: 'Keine weiteren Details.', orderNow: 'Per Chat bestellen',
-    wa: 'WhatsApp', tg: 'Telegram', askPrefix: 'Hallo jamestore, ich interessiere mich fÃ¼r',
-    cats: { Streaming: 'Streaming', Music: 'Musik', Software: 'Software', Gaming: 'Gaming', Other: 'Sonstiges' , Social: 'Soziale Medien', Subscription: 'Abonnements' }
-  },
-  fr: {
-    dir: 'ltr',
-    banner: 'Support 24/7 disponible Â· Chat direct sur WhatsApp & Telegram',
-    allCats: 'Tout', empty: 'Aucun produit disponible pour le moment.', error: 'Impossible de charger les produits.',
-    details: 'DÃ©tails', selectOption: 'Choisir une offre', description: 'DÃ©tails du produit',
-    noDescription: 'Aucun dÃ©tail supplÃ©mentaire.', orderNow: 'Commander par chat',
-    wa: 'WhatsApp', tg: 'Telegram', askPrefix: 'Bonjour jamestore, je suis intÃ©ressÃ© par',
-    cats: { Streaming: 'Diffusion en continu', Music: 'Musique', Software: 'Logiciels', Gaming: 'Jeux', Other: 'Autres' , Social: 'RÃ©seaux sociaux', Subscription: 'Abonnements' }
-  },
-  es: {
-    dir: 'ltr',
-    banner: 'Soporte 24/7 disponible Â· Chat directo por WhatsApp y Telegram',
-    allCats: 'Todo', empty: 'No hay productos disponibles todavÃ­a.', error: 'No se pudieron cargar los productos.',
-    details: 'Detalles', selectOption: 'Elegir plan / opciÃ³n', description: 'Detalles del producto',
-    noDescription: 'Sin detalles adicionales.', orderNow: 'Pedir por chat',
-    wa: 'WhatsApp', tg: 'Telegram', askPrefix: 'Hola jamestore, me interesa',
-    cats: { Streaming: 'TransmisiÃ³n en lÃ­nea', Music: 'MÃºsica', Software: 'Programas', Gaming: 'Juegos', Other: 'Otros' , Social: 'Redes sociales', Subscription: 'Suscripciones' }
-  },
-  it: {
-    dir: 'ltr',
-    banner: 'Supporto 24/7 disponibile Â· Chat diretta su WhatsApp e Telegram',
-    allCats: 'Tutti', empty: 'Nessun prodotto disponibile al momento.', error: 'Impossibile caricare i prodotti.',
-    details: 'Dettagli', selectOption: 'Scegli piano / opzione', description: 'Dettagli prodotto',
-    noDescription: 'Nessun dettaglio aggiuntivo.', orderNow: 'Ordina in chat',
-    wa: 'WhatsApp', tg: 'Telegram', askPrefix: 'Ciao jamestore, sono interessato a',
-    cats: { Streaming: 'Streaming', Music: 'Musica', Software: 'Programmi', Gaming: 'Giochi', Other: 'Altro' , Social: 'Social media', Subscription: 'Abbonamenti' }
-  },
-  he: {
-    dir: 'rtl',
-    banner: '×ª×××× 24/7 ×××× × Â· ×¦×³×× ××××× ×-WhatsApp ××-Telegram',
-    allCats: '×××', empty: '××× ×××¦×¨×× ×××× ×× ××¨××¢.', error: '××¢×× ×ª ××××¦×¨×× × ××©××.',
-    details: '×¤×¨×××', selectOption: '×××¨ ××××× / ××¤×©×¨××ª', description: '×¤×¨×× ××××¦×¨',
-    noDescription: '××× ×¤×¨××× × ××¡×¤××.', orderNow: '×××× × ××¦×³××',
-    wa: 'WhatsApp', tg: 'Telegram', askPrefix: '×©××× jamestore, ×× × ××ª×¢× ××× ×',
-    cats: { Streaming: '×¡××¨×××× ×', Music: '×××××§×', Software: '×ª××× ××ª', Gaming: '×××××× ×', Other: '×××¨' , Social: '×¨×©×ª××ª ×××¨×ª×××ª', Subscription: '××× ××××' }
-  }
+ en: {dir:'ltr', banner:'24/7 Support Available \u00B7 Instant chat on WhatsApp & Telegram', allCats:'All', empty:'No products available yet.', error:'Failed to load products.', details:'Details', selectOption:'Select Plan / Option', description:'Product Details', noDescription:'No additional details.', orderNow:'Order via Chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Hi jamestore, I am interested in', cats:{Streaming:'Streaming', Music:'Music', Software:'Software', Gaming:'Gaming', Other:'Other', Social:'Social', Subscription:'Subscription'}},
+ de: {dir:'ltr', banner:'24/7 Support verf\u00FCgbar \u00B7 Direktchat per WhatsApp & Telegram', allCats:'Alle', empty:'Noch keine Produkte verf\u00FCgbar.', error:'Produkte konnten nicht geladen werden.', details:'Details', selectOption:'Tarif / Option w\u00E4hlen', description:'Produktdetails', noDescription:'Keine weiteren Details.', orderNow:'Per Chat bestellen', wa:'WhatsApp', tg:'Telegram', askPrefix:'Hallo jamestore, ich interessiere mich f\u00FCr', cats:{Streaming:'Streaming', Music:'Musik', Software:'Software', Gaming:'Gaming', Other:'Sonstiges', Social:'Soziale Medien', Subscription:'Abonnements'}},
+ fr: {dir:'ltr', banner:'Support 24/7 disponible \u00B7 Chat direct sur WhatsApp & Telegram', allCats:'Tout', empty:'Aucun produit disponible pour le moment.', error:'Impossible de charger les produits.', details:'D\u00E9tails', selectOption:'Choisir une offre', description:'D\u00E9tails du produit', noDescription:'Aucun d\u00E9tail suppl\u00E9mentaire.', orderNow:'Commander par chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Bonjour jamestore, je suis int\u00E9ress\u00E9 par', cats:{Streaming:'Diffusion en continu', Music:'Musique', Software:'Logiciels', Gaming:'Jeux', Other:'Autres', Social:'R\u00E9seaux sociaux', Subscription:'Abonnements'}},
+ es: {dir:'ltr', banner:'Soporte 24/7 disponible \u00B7 Chat directo por WhatsApp y Telegram', allCats:'Todo', empty:'No hay productos disponibles todav\u00EDa.', error:'No se pudieron cargar los productos.', details:'Detalles', selectOption:'Elegir plan / opci\u00F3n', description:'Detalles del producto', noDescription:'Sin detalles adicionales.', orderNow:'Pedir por chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Hola jamestore, me interesa', cats:{Streaming:'Transmisi\u00F3n en l\u00EDnea', Music:'M\u00FAsica', Software:'Programas', Gaming:'Juegos', Other:'Otros', Social:'Redes sociales', Subscription:'Suscripciones'}},
+ it: {dir:'ltr', banner:'Supporto 24/7 disponibile \u00B7 Chat diretta su WhatsApp e Telegram', allCats:'Tutti', empty:'Nessun prodotto disponibile al momento.', error:'Impossibile caricare i prodotti.', details:'Dettagli', selectOption:'Scegli piano / opzione', description:'Dettagli prodotto', noDescription:'Nessun dettaglio aggiuntivo.', orderNow:'Ordina in chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Ciao jamestore, sono interessato a', cats:{Streaming:'Streaming', Music:'Musica', Software:'Programmi', Gaming:'Giochi', Other:'Altro', Social:'Social media', Subscription:'Abbonamenti'}},
+ he: {dir:'rtl', banner:'\u05EA\u05DE\u05D9\u05DB\u05D4 24/7 \u05D6\u05DE\u05D9\u05E0\u05D4 \u00B7 \u05E6\u05F3\u05D0\u05D8 \u05DE\u05D9\u05D9\u05D3\u05D9 \u05D1-WhatsApp \u05D5\u05D1-Telegram', allCats:'\u05D4\u05DB\u05DC', empty:'\u05D0\u05D9\u05DF \u05DE\u05D5\u05E6\u05E8\u05D9\u05DD \u05D6\u05DE\u05D9\u05E0\u05D9\u05DD \u05DB\u05E8\u05D2\u05E2.', error:'\u05D8\u05E2\u05D9\u05E0\u05EA \u05D4\u05DE\u05D5\u05E6\u05E8\u05D9\u05DD \u05E0\u05DB\u05E9\u05DC\u05D4.', details:'\u05E4\u05E8\u05D8\u05D9\u05DD', selectOption:'\u05D1\u05D7\u05E8 \u05D7\u05D1\u05D9\u05DC\u05D4 / \u05D0\u05E4\u05E9\u05E8\u05D5\u05EA', description:'\u05E4\u05E8\u05D8\u05D9 \u05D4\u05DE\u05D5\u05E6\u05E8', noDescription:'\u05D0\u05D9\u05DF \u05E4\u05E8\u05D8\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D9\u05DD.', orderNow:'\u05D4\u05D6\u05DE\u05E0\u05D4 \u05D1\u05E6\u05F3\u05D0\u05D8', wa:'WhatsApp', tg:'Telegram', askPrefix:'\u05E9\u05DC\u05D5\u05DD jamestore, \u05D0\u05E0\u05D9 \u05DE\u05EA\u05E2\u05E0\u05D9\u05D9\u05DF \u05D1', cats:{Streaming:'\u05E1\u05D8\u05E8\u05D9\u05DE\u05D9\u05E0\u05D2', Music:'\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4', Software:'\u05EA\u05D5\u05DB\u05E0\u05D5\u05EA', Gaming:'\u05D2\u05D9\u05D9\u05DE\u05D9\u05E0\u05D2', Other:'\u05D0\u05D7\u05E8', Social:'\u05E8\u05E9\u05EA\u05D5\u05EA \u05D7\u05D1\u05E8\u05EA\u05D9\u05D5\u05EA', Subscription:'\u05DE\u05D9\u05E0\u05D5\u05D9\u05D9\u05DD'}}
 };
-
 const SEARCH_I18N = {
-  en: { placeholder: 'Search products...', clear: 'Clear search', noResults: 'No matching products found.' },
-  de: { placeholder: 'Produkte suchen...', clear: 'Suche lÃ¶schen', noResults: 'Keine passenden Produkte gefunden.' },
-  fr: { placeholder: 'Rechercher des produits...', clear: 'Effacer la recherche', noResults: 'Aucun produit correspondant.' },
-  es: { placeholder: 'Buscar productos...', clear: 'Borrar bÃºsqueda', noResults: 'No se encontraron productos.' },
-  it: { placeholder: 'Cerca prodotti...', clear: 'Cancella ricerca', noResults: 'Nessun prodotto corrispondente.' },
-  he: { placeholder: '×××¤××© ×××¦×¨××...', clear: '× ××§×× ××××¤××©', noResults: '×× × ××¦×× ×××¦×¨×× ××ª×××××.' }
+ en:{placeholder:'Search products...',clear:'Clear search',noResults:'No matching products found.'},
+ de:{placeholder:'Produkte suchen...',clear:'Suche l\u00F6schen',noResults:'Keine passenden Produkte gefunden.'},
+ fr:{placeholder:'Rechercher des produits...',clear:'Effacer la recherche',noResults:'Aucun produit correspondant.'},
+ es:{placeholder:'Buscar productos...',clear:'Borrar b\u00FAsqueda',noResults:'No se encontraron productos.'},
+ it:{placeholder:'Cerca prodotti...',clear:'Cancella ricerca',noResults:'Nessun prodotto corrispondente.'},
+ he:{placeholder:'\u05D7\u05D9\u05E4\u05D5\u05E9 \u05DE\u05D5\u05E6\u05E8\u05D9\u05DD...',clear:'\u05E0\u05D9\u05E7\u05D5\u05D9 \u05D4\u05D7\u05D9\u05E4\u05D5\u05E9',noResults:'\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05DE\u05D5\u05E6\u05E8\u05D9\u05DD \u05DE\u05EA\u05D0\u05D9\u05DE\u05D9\u05DD.'}
 };
-let searchQuery = '';
-let productsData = [];
-let selectedCategory = 'ALL';
-let selectedVariantIndex = Object.create(null);
-let activeModalProductId = null;
-
-function getLangCode() {
-  return document.getElementById('langSelect').value || 'en';
+let searchQuery = '', productsData = [], selectedCategory = 'ALL';
+let selectedVariantIndex = Object.create(null), activeModalProductId = null;
+function getLangCode(){return document.getElementById('langSelect').value || 'en';}
+function getLang(){return I18N[getLangCode()] || I18N.en;}
+function getLocalizedCategory(rawCat){
+ const cat=String(rawCat || '').trim(); if(!cat)return '';
+ const dictionary=getLang().cats || {};
+ const matchedKey=Object.keys(dictionary).find(key=>key.toLowerCase()===cat.toLowerCase());
+ return matchedKey ? dictionary[matchedKey] : cat;
 }
-function getLang() {
-  return I18N[getLangCode()] || I18N.en;
+function getLocalizedProduct(p){
+ const code=getLangCode(); const i18n=(p && p.i18n && typeof p.i18n==='object') ? p.i18n : {}; const entry=i18n[code] || {};
+ return {name:(entry.name && entry.name.trim()) || p.name || p.title || 'Product',description:(entry.description && entry.description.trim()) || p.description || ''};
 }
-
-// ç±»å«èªå¨ç¿»è¯ï¼å¿½ç¥è±æå¤§å°åï¼ä¸è°ç¨ä»»ä½å¤é¨æ¥å£ã
-function getLocalizedCategory(rawCat) {
-  const cat = String(rawCat || '').trim();
-  if (!cat) return '';
-  const dictionary = getLang().cats || {};
-  const matchedKey = Object.keys(dictionary).find(key => key.toLowerCase() === cat.toLowerCase());
-  return matchedKey ? dictionary[matchedKey] : cat;
+function buildContactLinks(product,variant){
+ const t=getLang(), loc=getLocalizedProduct(product);
+ const varLabel=variant && (variant.name || variant.price) ? ` (${[variant.name,variant.price].filter(Boolean).join(' - ')})` : '';
+ const msg=encodeURIComponent(`${t.askPrefix}: ${loc.name}${varLabel}`);
+ const waHref=WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}` : `https://wa.me/?text=${msg}`;
+ const tgHref=TELEGRAM_USER ? `https://t.me/${TELEGRAM_USER}?text=${msg}` : `https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${msg}`;
+ return {waHref,tgHref};
 }
-function getLocalizedProduct(p) {
-  const code = getLangCode();
-  const i18n = (p && p.i18n && typeof p.i18n === 'object') ? p.i18n : {};
-  const entry = i18n[code] || {};
-  return {
-    name: (entry.name && entry.name.trim()) || p.name || p.title || 'Product',
-    description: (entry.description && entry.description.trim()) || p.description || ''
-  };
+function getCategories(){const set=new Set(); (productsData || []).forEach(p=>{const cat=String(p.category || '').trim(); if(cat)set.add(cat);}); return Array.from(set);}
+function renderCategories(){
+ const bar=document.getElementById('categoryBar'), t=getLang(), cats=getCategories();
+ if(!cats.length){bar.innerHTML='';return;}
+ if(selectedCategory!=='ALL' && !cats.includes(selectedCategory))selectedCategory='ALL';
+ bar.innerHTML=`<button type="button" class="cat-pill ${selectedCategory==='ALL'?'active':''}" data-category="ALL">${escapeHtml(t.allCats)}</button>`+cats.map(c=>`<button type="button" class="cat-pill ${selectedCategory===c?'active':''}" data-category="${escapeAttr(c)}">${escapeHtml(getLocalizedCategory(c))}</button>`).join('');
+ bar.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>selectCategory(btn.dataset.category)));
 }
-function buildContactLinks(product, variant) {
-  const t = getLang();
-  const loc = getLocalizedProduct(product);
-  const varLabel = variant && (variant.name || variant.price)
-    ? ` (${[variant.name, variant.price].filter(Boolean).join(' - ')})` : '';
-  const msg = encodeURIComponent(`${t.askPrefix}: ${loc.name}${varLabel}`);
-  const waHref = WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}` : `https://wa.me/?text=${msg}`;
-  const tgHref = TELEGRAM_USER ? `https://t.me/${TELEGRAM_USER}?text=${msg}` : `https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${msg}`;
-  return { waHref, tgHref };
+window.selectCategory=function(cat){selectedCategory=cat;renderCategories();renderProducts();};
+function applyLanguage(){
+ const langCode=getLangCode(), t=I18N[langCode] || I18N.en, searchText=SEARCH_I18N[langCode] || SEARCH_I18N.en;
+ const input=document.getElementById('productSearch'); input.placeholder=searchText.placeholder; input.setAttribute('aria-label',searchText.placeholder);
+ document.getElementById('clearSearch').setAttribute('aria-label',searchText.clear);
+ document.documentElement.lang=langCode; document.documentElement.dir=t.dir;
+ document.getElementById('topBanner').textContent=t.banner;
+ document.getElementById('floatWa').textContent=t.wa; document.getElementById('floatTg').textContent=t.tg;
+ renderCategories();renderProducts();if(activeModalProductId!==null)renderProductModal(activeModalProductId);
 }
-function getCategories() {
-  const set = new Set();
-  (productsData || []).forEach(p => {
-    const cat = String(p.category || '').trim();
-    if (cat) set.add(cat);
-  });
-  return Array.from(set);
+function getProductImage(p){return p.image || 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#6b7280" font-size="18">jamestore</text></svg>');}
+function bindProductActions(container){
+ container.querySelectorAll('[data-open-product]').forEach(node=>node.addEventListener('click',()=>openProductModal(node.dataset.openProduct)));
+ container.querySelectorAll('[data-variant-index]').forEach(node=>node.addEventListener('click',()=>selectVariant(node.dataset.productKey,Number(node.dataset.variantIndex))));
 }
-function renderCategories() {
-  const bar = document.getElementById('categoryBar');
-  const t = getLang();
-  const cats = getCategories();
-  if (!cats.length) { bar.innerHTML = ''; return; }
-  if (selectedCategory !== 'ALL' && !cats.includes(selectedCategory)) selectedCategory = 'ALL';
-  bar.innerHTML = `<button type="button" class="cat-pill ${selectedCategory === 'ALL' ? 'active' : ''}" data-category="ALL">${escapeHtml(t.allCats)}</button>` +
-    cats.map(c => `<button type="button" class="cat-pill ${selectedCategory === c ? 'active' : ''}" data-category="${escapeAttr(c)}">${escapeHtml(getLocalizedCategory(c))}</button>`).join('');
-  bar.querySelectorAll('[data-category]').forEach(btn => btn.addEventListener('click', () => selectCategory(btn.dataset.category)));
+function normalizeSearch(value){return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+function matchesSearch(p,query){
+ const terms=normalizeSearch(query).split(/\s+/).filter(Boolean);if(!terms.length)return true;
+ const loc=getLocalizedProduct(p), variants=Array.isArray(p.variants)?p.variants:[];
+ const text=normalizeSearch([p.name,p.title,loc.name,p.category,getLocalizedCategory(p.category),p.description,loc.description,...variants.map(v=>v.name)].filter(Boolean).join(' '));
+ return terms.every(term=>text.includes(term));
 }
-window.selectCategory = function(cat) {
-  selectedCategory = cat;
-  renderCategories();
-  renderProducts();
-};
-function applyLanguage() {
-  const langCode = getLangCode();
-  const t = I18N[langCode] || I18N.en;
-  const searchText = SEARCH_I18N[langCode] || SEARCH_I18N.en;
-  const input = document.getElementById('productSearch');
-  input.placeholder = searchText.placeholder;
-  input.setAttribute('aria-label', searchText.placeholder);
-  document.getElementById('clearSearch').setAttribute('aria-label', searchText.clear);
-  document.documentElement.lang = langCode;
-  document.documentElement.dir = t.dir;
-  document.getElementById('topBanner').textContent = t.banner;
-  document.getElementById('floatWa').textContent = t.wa;
-  document.getElementById('floatTg').textContent = t.tg;
-  renderCategories();
-  renderProducts();
-  if (activeModalProductId !== null) renderProductModal(activeModalProductId);
+function renderProducts(){
+ const grid=document.getElementById('productGrid'), t=getLang();
+ const filtered=(productsData || []).map((p,idx)=>({p,key:String(p.id ?? idx)})).filter(({p})=>(selectedCategory==='ALL' || String(p.category || '').trim()===selectedCategory) && matchesSearch(p,searchQuery));
+ if(!filtered.length){grid.innerHTML=`<div class="empty">${escapeHtml(searchQuery.trim() && productsData.length ? (SEARCH_I18N[getLangCode()] || SEARCH_I18N.en).noResults : t.empty)}</div>`;return;}
+ grid.innerHTML=filtered.map(({p,key})=>{
+ const loc=getLocalizedProduct(p), variants=Array.isArray(p.variants)?p.variants:[], activeIdx=selectedVariantIndex[key] ?? 0, activeVar=variants[activeIdx] || null;
+ const displayPrice=(activeVar && activeVar.price) || p.price || '', {waHref,tgHref}=buildContactLinks(p,activeVar), catLabel=getLocalizedCategory(p.category);
+ const varHtml=variants.length?`<div class="variants">${variants.map((v,vIdx)=>`<button type="button" class="var-btn ${vIdx===activeIdx?'active':''}" data-product-key="${escapeAttr(key)}" data-variant-index="${vIdx}">${escapeHtml(v.name || 'Option')}${v.price?` &middot; ${escapeHtml(v.price)}`:''}</button>`).join('')}</div>`:'';
+ return `<article class="card"><img class="card-img" src="${escapeAttr(getProductImage(p))}" alt="${escapeAttr(loc.name)}" data-open-product="${escapeAttr(key)}"><div class="card-body">${catLabel?`<span class="card-cat">${escapeHtml(catLabel)}</span>`:''}<h2 class="card-title" data-open-product="${escapeAttr(key)}">${escapeHtml(loc.name)}</h2>${displayPrice?`<div class="card-price">${escapeHtml(displayPrice)}</div>`:''}${varHtml}<div class="actions"><button type="button" class="btn-detail" data-open-product="${escapeAttr(key)}">${escapeHtml(t.details)}</button><a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a><a class="btn-tg" href="${escapeAttr(tgHref)}" target="_blank" rel="noopener">${escapeHtml(t.tg)}</a></div></div></article>`;
+ }).join('');bindProductActions(grid);
 }
-function getProductImage(p) {
-  return p.image || 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#6b7280" font-size="18">jamestore</text></svg>');
+window.selectVariant=function(productKey,vIdx){selectedVariantIndex[productKey]=vIdx;renderProducts();if(activeModalProductId===productKey)renderProductModal(productKey);};
+window.openProductModal=function(productKey){activeModalProductId=productKey;renderProductModal(productKey);document.getElementById('productModal').classList.remove('hidden');};
+window.closeProductModal=function(){activeModalProductId=null;document.getElementById('productModal').classList.add('hidden');};
+function renderProductModal(productKey){
+ const p=productsData.find((item,idx)=>String(item.id ?? idx)===String(productKey));if(!p)return;
+ const t=getLang(),loc=getLocalizedProduct(p),variants=Array.isArray(p.variants)?p.variants:[],activeIdx=selectedVariantIndex[productKey] ?? 0,activeVar=variants[activeIdx] || null;
+ const displayPrice=(activeVar && activeVar.price) || p.price || '',{waHref,tgHref}=buildContactLinks(p,activeVar),catLabel=getLocalizedCategory(p.category),descText=loc.description || t.noDescription;
+ const varHtml=variants.length?`<div class="modal-section-title">${escapeHtml(t.selectOption)}</div><div class="variants">${variants.map((v,vIdx)=>`<button type="button" class="var-btn ${vIdx===activeIdx?'active':''}" data-product-key="${escapeAttr(productKey)}" data-variant-index="${vIdx}">${escapeHtml(v.name || 'Option')}${v.price?` &middot; ${escapeHtml(v.price)}`:''}</button>`).join('')}</div>`:'';
+ const modal=document.getElementById('modalContent');
+ modal.innerHTML=`<button type="button" class="modal-close" aria-label="Close" onclick="closeProductModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img class="modal-img" src="${escapeAttr(getProductImage(p))}" alt="${escapeAttr(loc.name)}">${catLabel?`<span class="card-cat">${escapeHtml(catLabel)}</span>`:''}<h2 style="margin:8px 0 6px;font-size:20px;">${escapeHtml(loc.name)}</h2>${displayPrice?`<div class="card-price" style="font-size:20px;">${escapeHtml(displayPrice)}</div>`:''}${varHtml}<div class="modal-section-title">${escapeHtml(t.description)}</div><p class="card-desc" style="font-size:14px;">${escapeHtml(descText)}</p><div class="modal-section-title">${escapeHtml(t.orderNow)}</div><div class="actions"><a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a><a class="btn-tg" href="${escapeAttr(tgHref)}" target="_blank" rel="noopener">${escapeHtml(t.tg)}</a></div>`;
+ bindProductActions(modal);
 }
-function bindProductActions(container) {
-  container.querySelectorAll('[data-open-product]').forEach(node => node.addEventListener('click', () => openProductModal(node.dataset.openProduct)));
-  container.querySelectorAll('[data-variant-index]').forEach(node => node.addEventListener('click', () => selectVariant(node.dataset.productKey, Number(node.dataset.variantIndex))));
+async function loadProducts(){
+ const grid=document.getElementById('productGrid');try{const res=await fetch('/api/products?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();productsData=Array.isArray(data)?data:(data.products || []);renderCategories();renderProducts();}catch(_){grid.innerHTML=`<div class="empty">${escapeHtml(getLang().error)}</div>`;}
 }
-// å¨å·²å è½½ååä¸­æ¬å°æç´¢ï¼ä¸å¢å  API è¯·æ±ã
-function normalizeSearch(value) {
-  return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-}
-function matchesSearch(p, query) {
-  const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
-  if (!terms.length) return true;
-  const loc = getLocalizedProduct(p);
-  const variants = Array.isArray(p.variants) ? p.variants : [];
-  const text = normalizeSearch([
-    p.name, p.title, loc.name, p.category, getLocalizedCategory(p.category),
-    p.description, loc.description, ...variants.map(v => v.name)
-  ].filter(Boolean).join(' '));
-  return terms.every(term => text.includes(term));
-}
-function renderProducts() {
-  const grid = document.getElementById('productGrid');
-  const t = getLang();
-  const filtered = (productsData || []).map((p, idx) => ({p, key: String(p.id ?? idx)}))
-    .filter(({p}) => (selectedCategory === 'ALL' || String(p.category || '').trim() === selectedCategory) && matchesSearch(p, searchQuery));
-  if (!filtered.length) {
-    grid.innerHTML = `<div class="empty">${escapeHtml(searchQuery.trim() && productsData.length ? (SEARCH_I18N[getLangCode()] || SEARCH_I18N.en).noResults : t.empty)}</div>`;
-    return;
-  }
-  grid.innerHTML = filtered.map(({p, key}) => {
-    const loc = getLocalizedProduct(p);
-    const variants = Array.isArray(p.variants) ? p.variants : [];
-    const activeIdx = selectedVariantIndex[key] ?? 0;
-    const activeVar = variants[activeIdx] || null;
-    const displayPrice = (activeVar && activeVar.price) || p.price || '';
-    const { waHref, tgHref } = buildContactLinks(p, activeVar);
-    const catLabel = getLocalizedCategory(p.category);
-    const varHtml = variants.length
-      ? `<div class="variants">${variants.map((v, vIdx) => `
-          <button type="button" class="var-btn ${vIdx === activeIdx ? 'active' : ''}" data-product-key="${escapeAttr(key)}" data-variant-index="${vIdx}">
-            ${escapeHtml(v.name || 'Option')}${v.price ? ` &middot; ${escapeHtml(v.price)}` : ''}
-          </button>
-        `).join('')}</div>` : '';
-    return `
-      <article class="card">
-        <img class="card-img" src="${escapeAttr(getProductImage(p))}" alt="${escapeAttr(loc.name)}" data-open-product="${escapeAttr(key)}">
-        <div class="card-body">
-          ${catLabel ? `<span class="card-cat">${escapeHtml(catLabel)}</span>` : ''}
-          <h2 class="card-title" data-open-product="${escapeAttr(key)}">${escapeHtml(loc.name)}</h2>
-          ${displayPrice ? `<div class="card-price">${escapeHtml(displayPrice)}</div>` : ''}
-          ${varHtml}
-          <div class="actions">
-            <button type="button" class="btn-detail" data-open-product="${escapeAttr(key)}">${escapeHtml(t.details)}</button>
-            <a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a>
-            <a class="btn-tg" href="${escapeAttr(tgHref)}" target="_blank" rel="noopener">${escapeHtml(t.tg)}</a>
-          </div>
-        </div>
-      </article>`;
-  }).join('');
-  bindProductActions(grid);
-}
-window.selectVariant = function(productKey, vIdx) {
-  selectedVariantIndex[productKey] = vIdx;
-  renderProducts();
-  if (activeModalProductId === productKey) renderProductModal(productKey);
-};
-window.openProductModal = function(productKey) {
-  activeModalProductId = productKey;
-  renderProductModal(productKey);
-  document.getElementById('productModal').classList.remove('hidden');
-};
-window.closeProductModal = function() {
-  activeModalProductId = null;
-  document.getElementById('productModal').classList.add('hidden');
-};
-function renderProductModal(productKey) {
-  const p = productsData.find((item, idx) => String(item.id ?? idx) === String(productKey));
-  if (!p) return;
-  const t = getLang();
-  const loc = getLocalizedProduct(p);
-  const variants = Array.isArray(p.variants) ? p.variants : [];
-  const activeIdx = selectedVariantIndex[productKey] ?? 0;
-  const activeVar = variants[activeIdx] || null;
-  const displayPrice = (activeVar && activeVar.price) || p.price || '';
-  const { waHref, tgHref } = buildContactLinks(p, activeVar);
-  const catLabel = getLocalizedCategory(p.category);
-  const descText = loc.description || t.noDescription;
-  const varHtml = variants.length ? `
-    <div class="modal-section-title">${escapeHtml(t.selectOption)}</div>
-    <div class="variants">${variants.map((v, vIdx) => `
-      <button type="button" class="var-btn ${vIdx === activeIdx ? 'active' : ''}" data-product-key="${escapeAttr(productKey)}" data-variant-index="${vIdx}">
-        ${escapeHtml(v.name || 'Option')}${v.price ? ` &middot; ${escapeHtml(v.price)}` : ''}
-      </button>`).join('')}</div>` : '';
-  const modal = document.getElementById('modalContent');
-  modal.innerHTML = `
-    <button type="button" class="modal-close" aria-label="Close" onclick="closeProductModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <img class="modal-img" src="${escapeAttr(getProductImage(p))}" alt="${escapeAttr(loc.name)}">
-    ${catLabel ? `<span class="card-cat">${escapeHtml(catLabel)}</span>` : ''}
-    <h2 style="margin:8px 0 6px;font-size:20px;">${escapeHtml(loc.name)}</h2>
-    ${displayPrice ? `<div class="card-price" style="font-size:20px;">${escapeHtml(displayPrice)}</div>` : ''}
-    ${varHtml}
-    <div class="modal-section-title">${escapeHtml(t.description)}</div>
-    <p class="card-desc" style="font-size:14px;">${escapeHtml(descText)}</p>
-    <div class="modal-section-title">${escapeHtml(t.orderNow)}</div>
-    <div class="actions">
-      <a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a>
-      <a class="btn-tg" href="${escapeAttr(tgHref)}" target="_blank" rel="noopener">${escapeHtml(t.tg)}</a>
-    </div>`;
-  bindProductActions(modal);
-}
-async function loadProducts() {
-  const grid = document.getElementById('productGrid');
-  try {
-    const res = await fetch('/api/products?t=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    productsData = Array.isArray(data) ? data : (data.products || []);
-    renderCategories();
-    renderProducts();
-  } catch (_) {
-    grid.innerHTML = `<div class="empty">${escapeHtml(getLang().error)}</div>`;
-  }
-}
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[s]));
-}
-function escapeAttr(str) { return escapeHtml(str); }
-const searchInput = document.getElementById('productSearch');
-const clearSearch = document.getElementById('clearSearch');
-searchInput.addEventListener('input', () => {
-  searchQuery = searchInput.value;
-  clearSearch.hidden = !searchQuery;
-  renderProducts();
-});
-clearSearch.addEventListener('click', () => {
-  searchInput.value = '';
-  searchQuery = '';
-  clearSearch.hidden = true;
-  renderProducts();
-  searchInput.focus();
-});
-document.getElementById('langSelect').addEventListener('change', applyLanguage);
-if (WHATSAPP_NUMBER) document.getElementById('floatWa').href = 'https://wa.me/' + WHATSAPP_NUMBER;
-if (TELEGRAM_USER) document.getElementById('floatTg').href = 'https://t.me/' + TELEGRAM_USER;
-applyLanguage();
-loadProducts();
+function escapeHtml(str){return String(str).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));}
+function escapeAttr(str){return escapeHtml(str);}
+const searchInput=document.getElementById('productSearch'),clearSearch=document.getElementById('clearSearch');
+searchInput.addEventListener('input',()=>{searchQuery=searchInput.value;clearSearch.hidden=!searchQuery;renderProducts();});
+clearSearch.addEventListener('click',()=>{searchInput.value='';searchQuery='';clearSearch.hidden=true;renderProducts();searchInput.focus();});
+document.getElementById('langSelect').addEventListener('change',applyLanguage);
+if(WHATSAPP_NUMBER)document.getElementById('floatWa').href='https://wa.me/'+WHATSAPP_NUMBER+'?s=p';
+if(TELEGRAM_USER)document.getElementById('floatTg').href='https://t.me/'+TELEGRAM_USER;
+applyLanguage();loadProducts();
 </script>
 </body>
 </html>
