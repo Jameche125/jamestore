@@ -95,7 +95,7 @@ async function shareWebsite(){
 }
 document.getElementById('shareSite').addEventListener('click',shareWebsite);
 
-const WHATSAPP_URL = 'https://wa.me/8617688116373?s=p';
+const WHATSAPP_NUMBER = '8617688116373'; // Country code and number, digits only
 const TELEGRAM_USER = 'JameCN'; // Telegram username
 const I18N = {
  en: {dir:'ltr', banner:'24/7 Support Available \u00B7 Instant chat on WhatsApp & Telegram', allCats:'All', empty:'No products available yet.', error:'Failed to load products.', details:'Details', selectOption:'Select Plan / Option', description:'Product Details', noDescription:'No additional details.', orderNow:'Order via Chat', wa:'WhatsApp', tg:'Telegram', askPrefix:'Hi JameStore, I am interested in', cats:{Streaming:'Streaming', Music:'Music', Software:'Software', Gaming:'Gaming', Other:'Other', Social:'Social', Subscription:'Subscription'}},
@@ -131,7 +131,7 @@ function buildContactLinks(product,variant){
  const t=getLang(), loc=getLocalizedProduct(product);
  const varLabel=variant && (variant.name || variant.price) ? ` (${[variant.name,variant.price].filter(Boolean).join(' - ')})` : '';
  const msg=encodeURIComponent(`${t.askPrefix}: ${loc.name}${varLabel}`);
- const waHref=WHATSAPP_URL;
+ const waHref=WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}` : `https://wa.me/?text=${msg}`;
  const tgHref=TELEGRAM_USER ? `https://t.me/${TELEGRAM_USER}?text=${msg}` : `https://t.me/share/url?url=${encodeURIComponent(location.origin)}&text=${msg}`;
  return {waHref,tgHref};
 }
@@ -197,7 +197,7 @@ const searchInput=document.getElementById('productSearch'),clearSearch=document.
 searchInput.addEventListener('input',()=>{searchQuery=searchInput.value;clearSearch.hidden=!searchQuery;renderProducts();});
 clearSearch.addEventListener('click',()=>{searchInput.value='';searchQuery='';clearSearch.hidden=true;renderProducts();searchInput.focus();});
 document.getElementById('langSelect').addEventListener('change',applyLanguage);
-document.getElementById('floatWa').href=WHATSAPP_URL;
+if(WHATSAPP_NUMBER)document.getElementById('floatWa').href='https://wa.me/'+WHATSAPP_NUMBER+'?s=p';
 if(TELEGRAM_USER)document.getElementById('floatTg').href='https://t.me/'+TELEGRAM_USER;
 applyLanguage();loadProducts();
 </script>
