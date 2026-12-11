@@ -188,8 +188,25 @@ function renderProductModal(productKey){
  modal.innerHTML=`<button type="button" class="modal-close" aria-label="Close" onclick="closeProductModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img class="modal-img" src="${escapeAttr(getProductImage(p))}" alt="${escapeAttr(loc.name)}">${catLabel?`<span class="card-cat">${escapeHtml(catLabel)}</span>`:''}<h2 style="margin:8px 0 6px;font-size:20px;">${escapeHtml(loc.name)}</h2>${displayPrice?`<div class="card-price" style="font-size:20px;">${escapeHtml(displayPrice)}</div>`:''}${varHtml}<div class="modal-section-title">${escapeHtml(t.description)}</div><p class="card-desc" style="font-size:14px;">${escapeHtml(descText)}</p><div class="modal-section-title">${escapeHtml(t.orderNow)}</div><div class="actions"><a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a><a class="btn-tg" href="${escapeAttr(tgHref)}" target="_blank" rel="noopener">${escapeHtml(t.tg)}</a></div>`;
  bindProductActions(modal);
 }
+// Sort oldest listings first. Prefer listing dates, then creation dates.
+function sortProductsOldestFirst(products){
+ const fields=['publishedAt','published_at','listedAt','listed_at','createdAt','created_at','createdTime','created_time'];
+ function parseTime(value){
+  if(value==null || value==='')return NaN;
+  if(typeof value==='number' || /^\d{10,13}$/.test(String(value))){
+   const n=Number(value);return Number.isFinite(n)?(Math.abs(n)<1e12?n*1000:n):NaN;
+  }
+  return Date.parse(value);
+ }
+ const rows=products.map(p=>({p,time:fields.map(k=>parseTime(p[k])).find(Number.isFinite)}));
+ if(rows.every(r=>Number.isFinite(r.time)))return rows.sort((a,b)=>a.time-b.time).map(r=>r.p);
+ // Numeric IDs are a fallback only when the API uses increasing IDs.
+ if(products.every(p=>p.id!=null && /^\d+$/.test(String(p.id))))return [...products].sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0);
+ // If no reliable dates or numeric IDs exist, assume API returns newest first.
+ return [...products].reverse();
+}
 async function loadProducts(){
- const grid=document.getElementById('productGrid');try{const res=await fetch('/api/products?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();productsData=Array.isArray(data)?data:(data.products || []);renderCategories();renderProducts();}catch(_){grid.innerHTML=`<div class="empty">${escapeHtml(getLang().error)}</div>`;}
+ const grid=document.getElementById('productGrid');try{const res=await fetch('/api/products?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();productsData=sortProductsOldestFirst(Array.isArray(data)?data:(data.products || []));renderCategories();renderProducts();}catch(_){grid.innerHTML=`<div class="empty">${escapeHtml(getLang().error)}</div>`;}
 }
 function escapeHtml(str){return String(str).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));}
 function escapeAttr(str){return escapeHtml(str);}
