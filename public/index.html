@@ -56,6 +56,10 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
 .modal-close { position: absolute; top: 14px; inset-inline-end: 14px; background: #f3f4f6; border: none; border-radius: 999px; width: 32px; height: 32px; font-size: 18px; cursor: pointer; }
 .modal-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin-bottom: 14px; background: #f3f4f6; }
 .modal-section-title { font-size: 13px; font-weight: 700; color: #4b5563; margin: 14px 0 6px; }
+.card { position: relative; }
+.product-share-overlay { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 1; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+.modal-title-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 6px; }
+.modal-title-row h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -78,20 +82,43 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
 <div id="shareStatus" class="share-status" role="status" aria-live="polite" hidden></div>
 <script>
 const SHARE_I18N = {"en": ["Share website", "Link copied!", "Copy this website link:"], "de": ["Website teilen", "Link kopiert!", "Diesen Website-Link kopieren:"], "fr": ["Partager le site", "Lien copi\u00e9 !", "Copiez ce lien :"], "es": ["Compartir sitio web", "\u00a1Enlace copiado!", "Copia este enlace:"], "it": ["Condividi sito web", "Link copiato!", "Copia questo link:"], "he": ["\u05e9\u05d9\u05ea\u05d5\u05e3 \u05d4\u05d0\u05ea\u05e8", "\u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05d4\u05d5\u05e2\u05ea\u05e7!", "\u05d4\u05e2\u05ea\u05e7 \u05d0\u05ea \u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05dc\u05d0\u05ea\u05e8:"]};
+const PRODUCT_SHARE_I18N = {"en": ["Share product", "Copy this product link:", "This product is no longer available."], "de": ["Produkt teilen", "Diesen Produktlink kopieren:", "Dieses Produkt ist nicht mehr verf\u00fcgbar."], "fr": ["Partager le produit", "Copiez ce lien produit :", "Ce produit n\u2019est plus disponible."], "es": ["Compartir producto", "Copia este enlace del producto:", "Este producto ya no est\u00e1 disponible."], "it": ["Condividi prodotto", "Copia questo link del prodotto:", "Questo prodotto non \u00e8 pi\u00f9 disponibile."], "he": ["\u05e9\u05d9\u05ea\u05d5\u05e3 \u05de\u05d5\u05e6\u05e8", "\u05d4\u05e2\u05ea\u05e7 \u05d0\u05ea \u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05dc\u05de\u05d5\u05e6\u05e8:", "\u05de\u05d5\u05e6\u05e8 \u05d6\u05d4 \u05d0\u05d9\u05e0\u05d5 \u05d6\u05de\u05d9\u05df \u05e2\u05d5\u05d3."]};
 let shareTimer;
 function shareText(){return SHARE_I18N[getLangCode()] || SHARE_I18N.en;}
 function updateShareLabel(){const button=document.getElementById('shareSite');button.setAttribute('aria-label',shareText()[0]);button.title=shareText()[0];}
 function showShareStatus(message){const status=document.getElementById('shareStatus');status.textContent=message;status.hidden=false;clearTimeout(shareTimer);shareTimer=setTimeout(()=>{status.hidden=true;},2500);}
-async function shareWebsite(){
- const url=new URL(location.href);url.search='';url.hash='';
- const link=url.href;
+function productShareText(){return PRODUCT_SHARE_I18N[getLangCode()] || PRODUCT_SHARE_I18N.en;}
+function hasShareableId(p){
+ return p.id != null && String(p.id).trim() !== '' && productsData.filter(item=>item.id != null && String(item.id)===String(p.id)).length===1;
+}
+function productShareButton(p,overlay=false){
+ if(!hasShareableId(p))return '';
+ const label=escapeAttr(productShareText()[0]);
+ return `<button type="button" class="share-btn ${overlay?'product-share-overlay':''}" data-share-product="${escapeAttr(p.id)}" aria-label="${label}" title="${label}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg></button>`;
+}
+function baseShareUrl(){const url=new URL(location.href);url.search='';url.hash='';return url;}
+async function shareWebsite(){return shareLink('JameStore',baseShareUrl().href,shareText()[2]);}
+async function shareProduct(id){
+ const p=productsData.find(item=>item.id!=null && String(item.id)===String(id));
+ if(!p || !hasShareableId(p)){showShareStatus(productShareText()[2]);return;}
+ const url=baseShareUrl();url.searchParams.set('product',String(p.id));
+ const title=getLocalizedProduct(p).name+' | JameStore';
+ return shareLink(title,url.href,productShareText()[1],true);
+}
+async function shareLink(title,link,promptText,isProduct=false){
+ const previousFocus=document.activeElement;
  if(typeof navigator.share==='function'){
-  try{await navigator.share({title:'JameStore',url:link});return;}catch(error){if(error && error.name==='AbortError')return;}
+  try{await navigator.share(isProduct?{title,text:title,url:link}:{title,url:link});return;}catch(error){if(error && error.name==='AbortError')return;}
  }
  try{if(navigator.clipboard && navigator.clipboard.writeText){await navigator.clipboard.writeText(link);showShareStatus(shareText()[1]);return;}}catch(_){}
  const field=document.createElement('textarea');field.value=link;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);
- let copied=false;try{copied=document.execCommand('copy');}catch(_){}finally{field.remove();document.getElementById('shareSite').focus();}
- if(copied)showShareStatus(shareText()[1]);else window.prompt(shareText()[2],link);
+ let copied=false;try{copied=document.execCommand('copy');}catch(_){}finally{field.remove();if(previousFocus && previousFocus.isConnected)previousFocus.focus();}
+ if(copied)showShareStatus(shareText()[1]);else window.prompt(promptText,link);
+}
+function openSharedProduct(){
+ const id=new URL(location.href).searchParams.get('product');if(id===null)return;
+ const p=productsData.find(item=>item.id!=null && String(item.id)===id);
+ if(p && hasShareableId(p))openProductModal(productKey(p,productsData.indexOf(p)));else showShareStatus(productShareText()[2]);
 }
 document.getElementById('shareSite').addEventListener('click',shareWebsite);
 
@@ -155,6 +182,7 @@ function applyLanguage(){
 }
 function getProductImage(p){return p.image || 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#6b7280" font-size="18">JameStore</text></svg>');}
 function bindProductActions(container){
+ container.querySelectorAll('[data-share-product]').forEach(node=>node.addEventListener('click',()=>shareProduct(node.dataset.shareProduct)));
  container.querySelectorAll('[data-open-product]').forEach(node=>node.addEventListener('click',()=>openProductModal(node.dataset.openProduct)));
  container.querySelectorAll('[data-variant-index]').forEach(node=>node.addEventListener('click',()=>selectVariant(node.dataset.productKey,Number(node.dataset.variantIndex))));
 }
@@ -165,27 +193,28 @@ function matchesSearch(p,query){
  const text=normalizeSearch([p.name,p.title,loc.name,p.category,getLocalizedCategory(p.category),p.description,loc.description,...variants.map(v=>v.name)].filter(Boolean).join(' '));
  return terms.every(term=>text.includes(term));
 }
+function productKey(p,idx){return p.id!=null ? "id:"+String(p.id) : "index:"+idx;}
 function renderProducts(){
  const grid=document.getElementById('productGrid'), t=getLang();
- const filtered=(productsData || []).map((p,idx)=>({p,key:String(p.id ?? idx)})).filter(({p})=>(selectedCategory==='ALL' || String(p.category || '').trim()===selectedCategory) && matchesSearch(p,searchQuery));
+ const filtered=(productsData || []).map((p,idx)=>({p,key:productKey(p,idx)})).filter(({p})=>(selectedCategory==='ALL' || String(p.category || '').trim()===selectedCategory) && matchesSearch(p,searchQuery));
  if(!filtered.length){grid.innerHTML=`<div class="empty">${escapeHtml(searchQuery.trim() && productsData.length ? (SEARCH_I18N[getLangCode()] || SEARCH_I18N.en).noResults : t.empty)}</div>`;return;}
  grid.innerHTML=filtered.map(({p,key})=>{
  const loc=getLocalizedProduct(p), variants=Array.isArray(p.variants)?p.variants:[], activeIdx=selectedVariantIndex[key] ?? 0, activeVar=variants[activeIdx] || null;
  const displayPrice=(activeVar && activeVar.price) || p.price || '', {waHref,tgHref}=buildContactLinks(p,activeVar), catLabel=getLocalizedCategory(p.category);
  const varHtml=variants.length?`<div class="variants">${variants.map((v,vIdx)=>`<button type="button" class="var-btn ${vIdx===activeIdx?'active':''}" data-product-key="${escapeAttr(key)}" data-variant-index="${vIdx}">${escapeHtml(v.name || 'Option')}${v.price?` &middot; ${escapeHtml(v.price)}`:''}</button>`).join('')}</div>`:'';
- return `<article class="card"><img class="card-img" src="${escapeAttr(getProductImage(p))}" alt="${escapeAttr(loc.name)}" data-open-product="${escapeAttr(key)}"><div class="card-body">${catLabel?`<span class="card-cat">${escapeHtml(catLabel)}</span>`:''}<h2 class="card-title" data-open-product="${escapeAttr(key)}">${escapeHtml(loc.name)}</h2>${displayPrice?`<div class="card-price">${escapeHtml(displayPrice)}</div>`:''}${varHtml}<div class="actions"><button type="button" class="btn-detail" data-open-product="${escapeAttr(key)}">${escapeHtml(t.details)}</button><a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a><a class="btn-tg" href="${escapeAttr(tgHref)}" target="_blank" rel="noopener">${escapeHtml(t.tg)}</a></div></div></article>`;
+ return `<article class="card">${productShareButton(p,true)}<img class="card-img" src="${escapeAttr(getProductImage(p))}" alt="${escapeAttr(loc.name)}" data-open-product="${escapeAttr(key)}"><div class="card-body">${catLabel?`<span class="card-cat">${escapeHtml(catLabel)}</span>`:''}<h2 class="card-title" data-open-product="${escapeAttr(key)}">${escapeHtml(loc.name)}</h2>${displayPrice?`<div class="card-price">${escapeHtml(displayPrice)}</div>`:''}${varHtml}<div class="actions"><button type="button" class="btn-detail" data-open-product="${escapeAttr(key)}">${escapeHtml(t.details)}</button><a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a><a class="btn-tg" href="${escapeAttr(tgHref)}" target="_blank" rel="noopener">${escapeHtml(t.tg)}</a></div></div></article>`;
  }).join('');bindProductActions(grid);
 }
 window.selectVariant=function(productKey,vIdx){selectedVariantIndex[productKey]=vIdx;renderProducts();if(activeModalProductId===productKey)renderProductModal(productKey);};
 window.openProductModal=function(productKey){activeModalProductId=productKey;renderProductModal(productKey);document.getElementById('productModal').classList.remove('hidden');};
 window.closeProductModal=function(){activeModalProductId=null;document.getElementById('productModal').classList.add('hidden');};
 function renderProductModal(productKey){
- const p=productsData.find((item,idx)=>String(item.id ?? idx)===String(productKey));if(!p)return;
+ const p=productsData.find((item,idx)=>(item.id!=null ? "id:"+String(item.id) : "index:"+idx)===String(productKey));if(!p)return;
  const t=getLang(),loc=getLocalizedProduct(p),variants=Array.isArray(p.variants)?p.variants:[],activeIdx=selectedVariantIndex[productKey] ?? 0,activeVar=variants[activeIdx] || null;
  const displayPrice=(activeVar && activeVar.price) || p.price || '',{waHref,tgHref}=buildContactLinks(p,activeVar),catLabel=getLocalizedCategory(p.category),descText=loc.description || t.noDescription;
  const varHtml=variants.length?`<div class="modal-section-title">${escapeHtml(t.selectOption)}</div><div class="variants">${variants.map((v,vIdx)=>`<button type="button" class="var-btn ${vIdx===activeIdx?'active':''}" data-product-key="${escapeAttr(productKey)}" data-variant-index="${vIdx}">${escapeHtml(v.name || 'Option')}${v.price?` &middot; ${escapeHtml(v.price)}`:''}</button>`).join('')}</div>`:'';
  const modal=document.getElementById('modalContent');
- modal.innerHTML=`<button type="button" class="modal-close" aria-label="Close" onclick="closeProductModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img class="modal-img" src="${escapeAttr(getProductImage(p))}" alt="${escapeAttr(loc.name)}">${catLabel?`<span class="card-cat">${escapeHtml(catLabel)}</span>`:''}<h2 style="margin:8px 0 6px;font-size:20px;">${escapeHtml(loc.name)}</h2>${displayPrice?`<div class="card-price" style="font-size:20px;">${escapeHtml(displayPrice)}</div>`:''}${varHtml}<div class="modal-section-title">${escapeHtml(t.description)}</div><p class="card-desc" style="font-size:14px;">${escapeHtml(descText)}</p><div class="modal-section-title">${escapeHtml(t.orderNow)}</div><div class="actions"><a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a><a class="btn-tg" href="${escapeAttr(tgHref)}" target="_blank" rel="noopener">${escapeHtml(t.tg)}</a></div>`;
+ modal.innerHTML=`<button type="button" class="modal-close" aria-label="Close" onclick="closeProductModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img class="modal-img" src="${escapeAttr(getProductImage(p))}" alt="${escapeAttr(loc.name)}">${catLabel?`<span class="card-cat">${escapeHtml(catLabel)}</span>`:''}<div class="modal-title-row"><h2>${escapeHtml(loc.name)}</h2>${productShareButton(p)}</div>${displayPrice?`<div class="card-price" style="font-size:20px;">${escapeHtml(displayPrice)}</div>`:''}${varHtml}<div class="modal-section-title">${escapeHtml(t.description)}</div><p class="card-desc" style="font-size:14px;">${escapeHtml(descText)}</p><div class="modal-section-title">${escapeHtml(t.orderNow)}</div><div class="actions"><a class="btn-wa" href="${escapeAttr(waHref)}" target="_blank" rel="noopener">${escapeHtml(t.wa)}</a><a class="btn-tg" href="${escapeAttr(tgHref)}" target="_blank" rel="noopener">${escapeHtml(t.tg)}</a></div>`;
  bindProductActions(modal);
 }
 // Sort oldest listings first. Prefer listing dates, then creation dates.
@@ -206,7 +235,7 @@ function sortProductsOldestFirst(products){
  return [...products].reverse();
 }
 async function loadProducts(){
- const grid=document.getElementById('productGrid');try{const res=await fetch('/api/products?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();productsData=sortProductsOldestFirst(Array.isArray(data)?data:(data.products || []));renderCategories();renderProducts();}catch(_){grid.innerHTML=`<div class="empty">${escapeHtml(getLang().error)}</div>`;}
+ const grid=document.getElementById('productGrid');try{const res=await fetch('/api/products?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();productsData=sortProductsOldestFirst(Array.isArray(data)?data:(data.products || []));renderCategories();renderProducts();openSharedProduct();}catch(_){grid.innerHTML=`<div class="empty">${escapeHtml(getLang().error)}</div>`;}
 }
 function escapeHtml(str){return String(str).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));}
 function escapeAttr(str){return escapeHtml(str);}
