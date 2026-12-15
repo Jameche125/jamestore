@@ -60,6 +60,11 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
 .product-share-overlay { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 1; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
 .modal-title-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 6px; }
 .modal-title-row h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.share-panel { max-width: 440px; }
+.share-link-field { width: 100%; margin: 12px 0; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; direction: ltr; color: #111827; background: #f9fafb; }
+.share-panel .actions { margin-top: 8px; }
+.share-panel h2 { margin: 0 36px 8px; font-size: 18px; overflow-wrap: anywhere; }
+#shareDialog { z-index: 55; }
 </style>
 </head>
 <body>
@@ -80,6 +85,15 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
 <div id="productModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProductModal()"><div class="modal-card" id="modalContent"></div></div>
 <div class="float-bar"><a id="floatWa" class="float-btn btn-wa" href="https://wa.me/8617688116373?s=p" target="_blank" rel="noopener">WhatsApp</a><a id="floatTg" class="float-btn btn-tg" href="https://t.me/JameCN" target="_blank" rel="noopener">Telegram</a></div>
 <div id="shareStatus" class="share-status" role="status" aria-live="polite" hidden></div>
+<div id="shareDialog" class="modal-backdrop hidden" onclick="if(event.target===this) closeShareDialog()">
+ <div class="modal-card share-panel" role="dialog" aria-modal="true" aria-labelledby="shareDialogTitle">
+  <button id="shareClose" type="button" class="modal-close" onclick="closeShareDialog()" aria-label="Close">&times;</button>
+  <h2 id="shareDialogTitle"></h2>
+  <input id="shareLinkField" class="share-link-field" type="text" readonly dir="ltr" onclick="this.select()">
+  <p id="shareHint" class="card-desc"></p>
+  <div class="actions"><button id="copyShareLink" type="button" class="btn-detail">Copy link</button><button id="nativeShareLink" type="button" class="btn-tg">Share</button></div>
+ </div>
+</div>
 <script>
 const SHARE_I18N = {"en": ["Share website", "Link copied!", "Copy this website link:"], "de": ["Website teilen", "Link kopiert!", "Diesen Website-Link kopieren:"], "fr": ["Partager le site", "Lien copi\u00e9 !", "Copiez ce lien :"], "es": ["Compartir sitio web", "\u00a1Enlace copiado!", "Copia este enlace:"], "it": ["Condividi sito web", "Link copiato!", "Copia questo link:"], "he": ["\u05e9\u05d9\u05ea\u05d5\u05e3 \u05d4\u05d0\u05ea\u05e8", "\u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05d4\u05d5\u05e2\u05ea\u05e7!", "\u05d4\u05e2\u05ea\u05e7 \u05d0\u05ea \u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05dc\u05d0\u05ea\u05e8:"]};
 const PRODUCT_SHARE_I18N = {"en": ["Share product", "Copy this product link:", "This product is no longer available."], "de": ["Produkt teilen", "Diesen Produktlink kopieren:", "Dieses Produkt ist nicht mehr verf\u00fcgbar."], "fr": ["Partager le produit", "Copiez ce lien produit :", "Ce produit n\u2019est plus disponible."], "es": ["Compartir producto", "Copia este enlace del producto:", "Este producto ya no est\u00e1 disponible."], "it": ["Condividi prodotto", "Copia questo link del prodotto:", "Questo prodotto non \u00e8 pi\u00f9 disponibile."], "he": ["\u05e9\u05d9\u05ea\u05d5\u05e3 \u05de\u05d5\u05e6\u05e8", "\u05d4\u05e2\u05ea\u05e7 \u05d0\u05ea \u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05dc\u05de\u05d5\u05e6\u05e8:", "\u05de\u05d5\u05e6\u05e8 \u05d6\u05d4 \u05d0\u05d9\u05e0\u05d5 \u05d6\u05de\u05d9\u05df \u05e2\u05d5\u05d3."]};
@@ -105,16 +119,36 @@ async function shareProduct(id){
  const title=getLocalizedProduct(p).name+' | JameStore';
  return shareLink(title,url.href,productShareText()[1],true);
 }
-async function shareLink(title,link,promptText,isProduct=false){
- const previousFocus=document.activeElement;
- if(typeof navigator.share==='function'){
-  try{await navigator.share(isProduct?{title,text:title,url:link}:{title,url:link});return;}catch(error){if(error && error.name==='AbortError')return;}
- }
- try{if(navigator.clipboard && navigator.clipboard.writeText){await navigator.clipboard.writeText(link);showShareStatus(shareText()[1]);return;}}catch(_){}
- const field=document.createElement('textarea');field.value=link;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);
- let copied=false;try{copied=document.execCommand('copy');}catch(_){}finally{field.remove();if(previousFocus && previousFocus.isConnected)previousFocus.focus();}
- if(copied)showShareStatus(shareText()[1]);else window.prompt(promptText,link);
+const SHARE_PANEL_I18N = {"en": ["Copy link", "Share", "Close", "Select and copy the link manually if copying fails."], "de": ["Link kopieren", "Teilen", "Schlie\u00dfen", "Falls das Kopieren fehlschl\u00e4gt, den Link manuell kopieren."], "fr": ["Copier le lien", "Partager", "Fermer", "Si la copie \u00e9choue, copiez le lien manuellement."], "es": ["Copiar enlace", "Compartir", "Cerrar", "Si falla la copia, copie el enlace manualmente."], "it": ["Copia link", "Condividi", "Chiudi", "Se la copia non riesce, copia il link manualmente."], "he": ["\u05d4\u05e2\u05ea\u05e7 \u05e7\u05d9\u05e9\u05d5\u05e8", "\u05e9\u05ea\u05e3", "\u05e1\u05d2\u05d5\u05e8", "\u05d0\u05dd \u05d4\u05d4\u05e2\u05ea\u05e7\u05d4 \u05e0\u05db\u05e9\u05dc\u05ea, \u05d4\u05e2\u05ea\u05e7 \u05d0\u05ea \u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05d9\u05d3\u05e0\u05d9\u05ea."]};
+let shareDialogFocus = null;
+function shareLink(title,link,promptText,isProduct=false){
+ const labels=SHARE_PANEL_I18N[getLangCode()] || SHARE_PANEL_I18N.en;
+ const field=document.getElementById('shareLinkField');
+ shareDialogFocus=document.activeElement;
+ document.getElementById('shareDialogTitle').textContent=title;
+ field.value=link;field.setAttribute('aria-label',promptText);
+ document.getElementById('shareHint').textContent=labels[3];
+ document.getElementById('shareClose').setAttribute('aria-label',labels[2]);
+ document.getElementById('copyShareLink').textContent=labels[0];
+ const native=document.getElementById('nativeShareLink');
+ native.textContent=labels[1];native.hidden=typeof navigator.share!=='function';
+ native.onclick=async()=>{
+  try{await navigator.share({title,text:link});}catch(error){if(!error || error.name!=='AbortError'){field.focus();field.select();}}
+ };
+ document.getElementById('copyShareLink').onclick=async()=>{
+  let copied=false;
+  try{if(navigator.clipboard && navigator.clipboard.writeText){await navigator.clipboard.writeText(link);copied=true;}}catch(_){}
+  if(!copied){field.focus();field.select();field.setSelectionRange(0,field.value.length);try{copied=document.execCommand('copy');}catch(_){}}
+  if(copied)showShareStatus(shareText()[1]);else{field.focus();field.select();field.setSelectionRange(0,field.value.length);}
+ };
+ document.getElementById('shareDialog').classList.remove('hidden');
+ document.getElementById('copyShareLink').focus();
 }
+function closeShareDialog(){
+ document.getElementById('shareDialog').classList.add('hidden');
+ if(shareDialogFocus && shareDialogFocus.isConnected)shareDialogFocus.focus();
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape' && !document.getElementById('shareDialog').classList.contains('hidden'))closeShareDialog();});
 function openSharedProduct(){
  const id=new URL(location.href).searchParams.get('product');if(id===null)return;
  const p=productsData.find(item=>item.id!=null && String(item.id)===id);
