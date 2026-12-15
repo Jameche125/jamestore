@@ -61,7 +61,7 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
 .modal-title-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 6px; }
 .modal-title-row h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
 .share-panel { max-width: 440px; }
-.share-link-field { width: 100%; margin: 12px 0; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; direction: ltr; color: #111827; background: #f9fafb; }
+.share-link-field { width: 100%; margin: 12px 0; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; resize: vertical; overflow-wrap: anywhere; color: #111827; background: #f9fafb; }
 .share-panel .actions { margin-top: 8px; }
 .share-panel h2 { margin: 0 36px 8px; font-size: 18px; overflow-wrap: anywhere; }
 #shareDialog { z-index: 55; }
@@ -89,7 +89,7 @@ body { margin: 0; background: #f7f8fa; color: #111827; }
  <div class="modal-card share-panel" role="dialog" aria-modal="true" aria-labelledby="shareDialogTitle">
   <button id="shareClose" type="button" class="modal-close" onclick="closeShareDialog()" aria-label="Close">&times;</button>
   <h2 id="shareDialogTitle"></h2>
-  <input id="shareLinkField" class="share-link-field" type="text" readonly dir="ltr" onclick="this.select()">
+  <textarea id="shareLinkField" class="share-link-field" rows="3" readonly dir="auto" onclick="this.select()"></textarea>
   <p id="shareHint" class="card-desc"></p>
   <div class="actions"><button id="copyShareLink" type="button" class="btn-detail">Copy link</button><button id="nativeShareLink" type="button" class="btn-tg">Share</button></div>
  </div>
@@ -120,26 +120,29 @@ async function shareProduct(id){
  return shareLink(title,url.href,productShareText()[1],true);
 }
 const SHARE_PANEL_I18N = {"en": ["Copy link", "Share", "Close", "Select and copy the link manually if copying fails."], "de": ["Link kopieren", "Teilen", "Schlie\u00dfen", "Falls das Kopieren fehlschl\u00e4gt, den Link manuell kopieren."], "fr": ["Copier le lien", "Partager", "Fermer", "Si la copie \u00e9choue, copiez le lien manuellement."], "es": ["Copiar enlace", "Compartir", "Cerrar", "Si falla la copia, copie el enlace manualmente."], "it": ["Copia link", "Condividi", "Chiudi", "Se la copia non riesce, copia il link manualmente."], "he": ["\u05d4\u05e2\u05ea\u05e7 \u05e7\u05d9\u05e9\u05d5\u05e8", "\u05e9\u05ea\u05e3", "\u05e1\u05d2\u05d5\u05e8", "\u05d0\u05dd \u05d4\u05d4\u05e2\u05ea\u05e7\u05d4 \u05e0\u05db\u05e9\u05dc\u05ea, \u05d4\u05e2\u05ea\u05e7 \u05d0\u05ea \u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05d9\u05d3\u05e0\u05d9\u05ea."]};
+const PRODUCT_COPY_I18N = {"en": ["Copy product info", "Product info copied!", "Select and copy the product name and link manually if copying fails."], "de": ["Produktinfos kopieren", "Produktinfos kopiert!", "Falls das Kopieren fehlschl\u00e4gt, Produktname und Link manuell kopieren."], "fr": ["Copier les infos du produit", "Infos du produit copi\u00e9es !", "Si la copie \u00e9choue, copiez le nom et le lien du produit manuellement."], "es": ["Copiar informaci\u00f3n del producto", "\u00a1Informaci\u00f3n del producto copiada!", "Si falla la copia, copie el nombre y el enlace del producto manualmente."], "it": ["Copia info prodotto", "Info prodotto copiate!", "Se la copia non riesce, copia manualmente il nome e il link del prodotto."], "he": ["\u05d4\u05e2\u05ea\u05e7 \u05e4\u05e8\u05d8\u05d9 \u05de\u05d5\u05e6\u05e8", "\u05e4\u05e8\u05d8\u05d9 \u05d4\u05de\u05d5\u05e6\u05e8 \u05d4\u05d5\u05e2\u05ea\u05e7\u05d5!", "\u05d0\u05dd \u05d4\u05d4\u05e2\u05ea\u05e7\u05d4 \u05e0\u05db\u05e9\u05dc\u05d4, \u05d4\u05e2\u05ea\u05e7 \u05d0\u05ea \u05e9\u05dd \u05d4\u05de\u05d5\u05e6\u05e8 \u05d5\u05d4\u05e7\u05d9\u05e9\u05d5\u05e8 \u05d9\u05d3\u05e0\u05d9\u05ea."]};
 let shareDialogFocus = null;
 function shareLink(title,link,promptText,isProduct=false){
  const labels=SHARE_PANEL_I18N[getLangCode()] || SHARE_PANEL_I18N.en;
+ const productLabels=PRODUCT_COPY_I18N[getLangCode()] || PRODUCT_COPY_I18N.en;
+ const shareContent=isProduct ? title+'\n'+link : link;
  const field=document.getElementById('shareLinkField');
  shareDialogFocus=document.activeElement;
  document.getElementById('shareDialogTitle').textContent=title;
- field.value=link;field.setAttribute('aria-label',promptText);
- document.getElementById('shareHint').textContent=labels[3];
+ field.value=shareContent;field.rows=isProduct?4:2;field.setAttribute('aria-label',isProduct?productLabels[0]:promptText);
+ document.getElementById('shareHint').textContent=isProduct?productLabels[2]:labels[3];
  document.getElementById('shareClose').setAttribute('aria-label',labels[2]);
- document.getElementById('copyShareLink').textContent=labels[0];
+ document.getElementById('copyShareLink').textContent=isProduct?productLabels[0]:labels[0];
  const native=document.getElementById('nativeShareLink');
  native.textContent=labels[1];native.hidden=typeof navigator.share!=='function';
  native.onclick=async()=>{
-  try{await navigator.share({title,text:link});}catch(error){if(!error || error.name!=='AbortError'){field.focus();field.select();}}
+  try{await navigator.share({text:shareContent});}catch(error){if(!error || error.name!=='AbortError'){field.focus();field.select();}}
  };
  document.getElementById('copyShareLink').onclick=async()=>{
   let copied=false;
-  try{if(navigator.clipboard && navigator.clipboard.writeText){await navigator.clipboard.writeText(link);copied=true;}}catch(_){}
+  try{if(navigator.clipboard && navigator.clipboard.writeText){await navigator.clipboard.writeText(shareContent);copied=true;}}catch(_){}
   if(!copied){field.focus();field.select();field.setSelectionRange(0,field.value.length);try{copied=document.execCommand('copy');}catch(_){}}
-  if(copied)showShareStatus(shareText()[1]);else{field.focus();field.select();field.setSelectionRange(0,field.value.length);}
+  if(copied)showShareStatus(isProduct?productLabels[1]:shareText()[1]);else{field.focus();field.select();field.setSelectionRange(0,field.value.length);}
  };
  document.getElementById('shareDialog').classList.remove('hidden');
  document.getElementById('copyShareLink').focus();
